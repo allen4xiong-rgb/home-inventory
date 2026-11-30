@@ -48,8 +48,15 @@ create table if not exists public.replacement_reminders (
   household_id uuid not null references public.households(id) on delete cascade,
   name text not null,
   changed date not null,
-  months integer not null check (months > 0)
+  months integer not null check (months > 0),
+  good_price numeric(10,2),
+  normal_price numeric(10,2),
+  notes text
 );
+
+alter table public.replacement_reminders add column if not exists good_price numeric(10,2);
+alter table public.replacement_reminders add column if not exists normal_price numeric(10,2);
+alter table public.replacement_reminders add column if not exists notes text;
 
 create or replace function public.is_household_member(p_household_id uuid)
 returns boolean
