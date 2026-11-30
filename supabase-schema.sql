@@ -55,10 +55,25 @@ create table if not exists public.replacement_reminders (
   notes text
 );
 
+create table if not exists public.household_activity_logs (
+  id uuid primary key,
+  household_id uuid not null references public.households(id) on delete cascade,
+  actor_id uuid not null references auth.users(id) on delete cascade,
+  actor_name text not null,
+  action text not null check (action in ('reminder_added', 'reminder_deleted')),
+  reminder_name text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists household_activity_logs_recent
+  on public.household_activity_logs(household_id, created_at desc);
+
 alter table public.replacement_reminders add column if not exists next_date date;
 alter table public.replacement_reminders add column if not exists good_price numeric(10,2);
 alter table public.replacement_reminders add column if not exists normal_price numeric(10,2);
 alter table public.replacement_reminders add column if not exists notes text;
+
+alter table public.household_activity_logs enable row level security;
 
 create or replace function public.is_household_member(p_household_id uuid)
 returns boolean
@@ -139,6 +154,13 @@ create policy reminders_member_access on public.replacement_reminders for all to
 using (public.is_household_member(household_id))
 with check (public.is_household_member(household_id));
 
+drop policy if exists activity_logs_member_read on public.household_activity_logs;
+create policy activity_logs_member_read on public.household_activity_logs for select to authenticated
+using (public.is_household_member(household_id));
+drop policy if exists activity_logs_member_insert on public.household_activity_logs;
+create policy activity_logs_member_insert on public.household_activity_logs for insert to authenticated
+with check (public.is_household_member(household_id) and actor_id = (select auth.uid()));
+
 revoke all on function public.is_household_member(uuid) from public;
 revoke all on function public.create_household(text) from public;
 revoke all on function public.join_household(text) from public;
@@ -148,4 +170,5 @@ grant execute on function public.join_household(text) to authenticated;
 grant select on public.households, public.household_members to authenticated;
 grant select, insert, update, delete on public.inventory_items, public.replacement_reminders to authenticated;
 grant select, insert on public.movements to authenticated;
+grant select, insert on public.household_activity_logs to authenticated;
 
