@@ -24,12 +24,15 @@ create table if not exists public.inventory_items (
   art text,
   good_price numeric(10,2),
   normal_price numeric(10,2),
+  notes text,
   time bigint not null default 0,
   updated_at timestamptz not null default now()
 );
 
 alter table public.inventory_items add column if not exists good_price numeric(10,2);
 alter table public.inventory_items add column if not exists normal_price numeric(10,2);
+
+alter table public.inventory_items add column if not exists notes text;
 
 create table if not exists public.movements (
   id uuid primary key,
