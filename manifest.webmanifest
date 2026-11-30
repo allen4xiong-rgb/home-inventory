@@ -1,0 +1,19 @@
+{
+  "name": "小家库存 · 家庭物料管理",
+  "short_name": "小家库存",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "description": "轻松管理家里的日常物品、库存和更换提醒。",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
