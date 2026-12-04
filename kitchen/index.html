@@ -40,8 +40,8 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .shell { max-width: 1180px; margin-inline: auto; padding: 0 clamp(16px, 4vw, 46px) calc(var(--dock-height) + 24px); }
-.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 0 12px; border-bottom: 1px solid var(--green); }
-.brand { display: block; grid-column: 2; position: relative; width: clamp(88px, calc(76px + 3vw), 100px); padding-bottom: 4px; transform: scale(1.25); }
+.topbar { display: grid; place-items: center; padding: 9px 0 12px; border-bottom: 1px solid var(--green); }
+.brand { display: block; position: relative; width: clamp(88px, calc(76px + 3vw), 100px); padding-bottom: 4px; transform: scale(1.25); }
 .brand img { display: block; width: 100%; height: auto; }
 .brand-caption { position: absolute; right: 15%; bottom: 1px; display: flex; gap: .07em; color: #fff4dc; font: 950 .59375rem/1 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; white-space: nowrap; }
 .brand-caption > span { display: inline-block; -webkit-text-stroke: .19em #871f17; paint-order: stroke fill; text-shadow: 0 .13em #5b2018, 0 .17em #5b2018; }
@@ -49,7 +49,6 @@ button { cursor: pointer; }
 .brand-caption > span:nth-child(2) { transform: translateY(.06em) rotate(5deg); }
 .brand-caption > span:nth-child(3) { transform: translateY(-.06em) rotate(-5deg); }
 .brand-caption > span:nth-child(4) { width: 15px; text-align: center; transform: rotate(7deg); }
-.top-date { grid-column: 3; justify-self: end; font-size: .9375rem; line-height: 1.3; color: var(--muted); text-align: right; }
 .shared-tools { padding: 0 0 18px; border-bottom: 1px solid var(--line); }
 .wish-toolbar { display: flex; align-items: center; gap: 8px; }
 .wish-emblem { margin: 0 2px 0 0; flex: none; line-height: 1; }
@@ -66,8 +65,10 @@ button { cursor: pointer; }
 .share-feedback { color: var(--accent); font-size: .875rem; }
 .share-message { margin: 0 0 12px; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; margin: 24px 0 42px; background: var(--green); color: var(--white); }
-.hero-copy { align-self: center; padding: clamp(28px, 5.5vw, 68px); }
-.hero h1 { font: 700 clamp(2.35rem, 5.8vw, 4.4rem)/1.13 var(--display); letter-spacing: -.04em; margin: 0 0 17px; }
+.hero-copy { align-self: center; padding: clamp(22px, 4vw, 48px); }
+.hero-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hero h1 { font: 700 clamp(2rem, 5.2vw, 4.4rem)/1.13 var(--display); letter-spacing: -.04em; margin: 0; }
+.hero-date { flex: none; padding: 5px 9px; background: var(--fresh-yellow); border-radius: 999px; color: var(--fresh-ink); font-size: .875rem; line-height: 1.3; white-space: nowrap; }
 .hero p { margin: 0; max-width: 23em; color: #eee7d9; }
 .hero-figure { min-width: 0; margin: 0; padding: 15px; background: var(--white); color: var(--ink); }
 .featured-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -122,6 +123,7 @@ button { cursor: pointer; }
 .empty { grid-column: 1 / -1; padding: 22px 8px; text-align: center; color: var(--muted); }
 .subline { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0 0; color: var(--muted); font-size: .875rem; }
 .quick-row { flex-wrap: wrap; margin-top: 12px; }
+.recipe-toolbar div { min-width: 0; }
 .recipe-toolbar select { font-size: .875rem; max-width: 44%; }
 .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 16px; border-top: 1px solid var(--green); padding-top: 17px; }
 .recipe { display: block; width: 100%; min-width: 0; text-align: left; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
@@ -240,9 +242,8 @@ body.tool-page-open { overflow: hidden; }
 .toast { position: fixed; z-index: 9; bottom: calc(var(--dock-height) + 12px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 14px; background: var(--green); color: white; opacity: 0; pointer-events: none; }
 .toast.show { opacity: 1; }
 .topbar { border-bottom: 1px dashed var(--fresh-edge); }
-.top-date { padding: 5px 9px; background: var(--fresh-yellow); border-radius: 999px; color: var(--fresh-ink); }
 .hero { gap: 10px; background: transparent; }
-.hero-copy { align-self: stretch; position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: center; border: 1px solid var(--fresh-edge); border-radius: 26px; color: var(--fresh-ink); background: var(--fresh-mint); }
+.hero-copy { align-self: stretch; position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: center; gap: 17px; border: 1px solid var(--fresh-edge); border-radius: 26px; color: var(--fresh-ink); background: var(--fresh-mint); }
 .hero-copy::before, .hero-copy::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
 .hero-copy::before { width: 10rem; height: 10rem; right: -2.3rem; top: -5.3rem; background: var(--fresh-yellow); }
 .hero-copy::after { width: 6.3rem; height: 6.3rem; right: 2.25rem; bottom: -4rem; background: #b8e5cf; }
@@ -280,9 +281,8 @@ body.tool-page-open { overflow: hidden; }
   .hero { margin-bottom: 24px; }
 }
 @media (max-width: 560px) {
-  .topbar { padding: 7px 0 10px; gap: 6px; }
   .brand { transform: scale(1.16); }
-  .top-date { padding: 3px 5px; font-size: .78125rem; }
+  .hero-date { padding: 3px 5px; font-size: .78125rem; }
   .shell { padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) calc(var(--dock-height) + 8px) max(12px, env(safe-area-inset-left)); }
   .shell .topbar { padding-block: 4px 6px; }
   .shell .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0 7px; }
@@ -313,14 +313,9 @@ body.tool-page-open { overflow: hidden; }
   .shell .mobile-summary-link { display: inline-block; }
   .shell .mobile-summary-link, .shell #shareButton { padding-block: 4px; font-size: .75rem; }
   .shell .share-state, .shell #wishList, .shell #clearBtn, .shell #filters, .shell #ingredients,
-  .shell #pantry .subline, .shell #offlineStatus, .shell #recipeCaption, .shell #recipeFilter { display: none; }
-  .shell #recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding-top: 5px; }
-  .shell #recipes .recipe:nth-child(n+4) { display: none; }
-  .shell #recipes .recipe-art { height: clamp(32px, calc(9dvh - 12px), 62px); aspect-ratio: auto; }
-  .shell #recipes .match { top: 3px; left: 3px; max-width: calc(100% - 6px); font-size: .625rem; padding: 2px 3px; }
-  .shell #recipes .recipe-body { padding: 3px 0; }
-  .shell #recipes .recipe-name { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell #recipes .recipe-meta, .shell #recipes .recipe-foot { display: none; }
+  .shell #pantry .subline, .shell #offlineStatus { display: none; }
+  .shell .recipe-toolbar { margin: 6px 0 14px; }
+  .shell .recipe-toolbar h2 { font-size: clamp(1.25rem, 5.3vw, 1.5rem); }
   .featured-grid { gap: 8px; }
   .recipe-grid, .ingredient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .recipe-grid { gap: 19px 12px; }
@@ -337,13 +332,9 @@ body.tool-page-open { overflow: hidden; }
   .shell .layout { row-gap: 6px; }
 }
 @media (max-width: 560px) and (max-height: 520px) {
-  .shell .hero-copy { display: none; }
   .shell .hero { margin-block: 4px 5px; }
   .shell .layout { row-gap: 5px; }
-  .shell .featured-card .photo-frame, .shell #recipes .recipe-art { height: clamp(25px, calc(5dvh + 1px), 27px); }
-}
-@media (max-width: 350px) {
-  .top-date { max-width: calc(100% - 8px); text-wrap: balance; }
+  .shell .featured-card .photo-frame { height: clamp(25px, calc(5dvh + 1px), 27px); }
 }
 </style></head>
 <body><div class="shell" id="homePage">
@@ -352,11 +343,13 @@ body.tool-page-open { overflow: hidden; }
     <img src="./icons/brand-header.png" alt="" width="640" height="265">
     <span class="brand-caption" aria-hidden="true"><span>胡</span><span>闹</span><span>厨</span><span>房</span></span>
   </div>
-  <time class="top-date" id="today"></time>
 </header>
 <section class="hero" aria-label="今日菜谱">
   <div class="hero-copy">
-    <h1>今天吃什么？</h1>
+    <div class="hero-heading">
+      <h1>今天吃什么？</h1>
+      <time class="hero-date" id="today"></time>
+    </div>
     <p>记下家里的食材，找出今天能做的菜。</p>
   </div>
   <section class="hero-figure" aria-labelledby="featuredHeading">
@@ -407,7 +400,6 @@ body.tool-page-open { overflow: hidden; }
       <div class="section-head recipe-toolbar">
         <div><h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption">按现有食材匹配</p></div>
         <select id="recipeFilter" aria-label="筛选菜谱"><option value="all">江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="快手">快手菜</option><option value="家常">家常菜</option><option value="清爽">清爽</option></select>
-        <button type="button" class="text-button mobile-summary-link" data-home-section="menu">全部推荐</button>
       </div>
       <div class="recipe-grid" id="recipes"></div>
     </section>

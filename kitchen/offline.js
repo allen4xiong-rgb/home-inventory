@@ -1,5 +1,5 @@
 const prefix = 'xiaojia-offline-';
-const cacheName = prefix + '14';
+const cacheName = prefix + '15';
 const covers = ['107357801', '104055892', '105976910', '101830692', '107758260', '105954861', '106662107'];
 const core = [
   './index.html', './app.webmanifest', './recipe-nutrition.js',
