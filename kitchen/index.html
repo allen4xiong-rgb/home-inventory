@@ -1,0 +1,2398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f2faf4">
+<meta name="description" content="记下家里的食材，和家人一起点菜，优先匹配江西菜。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="胡闹厨房">
+<meta name="pantry-api-origin" content="https://today-cook-from-pantry.metricspice9.chatgpt.site">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./icons/pantry-180.png">
+<link rel="icon" href="./icons/pantry-192.png" type="image/png">
+<title>胡闹厨房 · 今天吃什么</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f4ed;
+  --white: #fffdf8;
+  --ink: #282b23;
+  --green: #304638;
+  --muted: #615e52;
+  --line: #d9d1c2;
+  --accent: #8b492f;
+  --fresh-canvas: #f2faf4;
+  --fresh-mint: #dff4e7;
+  --fresh-edge: #b9dfca;
+  --fresh-ink: #245541;
+  --fresh-peach: #ffebdc;
+  --fresh-peach-edge: #f0c3a6;
+  --fresh-yellow: #fff0c8;
+  --display: "Noto Serif SC", "Songti SC", "STSong", SimSun, serif;
+  --dock-height: calc(66px + env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+html { touch-action: pan-x pan-y; }
+body { margin: 0; background: var(--fresh-canvas); color: var(--ink); font: 1rem/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.shell { max-width: 1180px; margin-inline: auto; padding: 0 clamp(16px, 4vw, 46px) calc(var(--dock-height) + 24px); }
+.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 0 12px; border-bottom: 1px solid var(--green); }
+.brand { display: block; grid-column: 2; position: relative; width: clamp(88px, calc(76px + 3vw), 100px); padding-bottom: 4px; transform: scale(1.25); }
+.brand img { display: block; width: 100%; height: auto; }
+.brand-caption { position: absolute; right: 15%; bottom: 1px; display: flex; gap: .07em; color: #fff4dc; font: 950 .59375rem/1 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; white-space: nowrap; }
+.brand-caption > span { display: inline-block; -webkit-text-stroke: .19em #871f17; paint-order: stroke fill; text-shadow: 0 .13em #5b2018, 0 .17em #5b2018; }
+.brand-caption > span:nth-child(1) { transform: rotate(-9deg); }
+.brand-caption > span:nth-child(2) { transform: translateY(.06em) rotate(5deg); }
+.brand-caption > span:nth-child(3) { transform: translateY(-.06em) rotate(-5deg); }
+.brand-caption > span:nth-child(4) { width: 15px; text-align: center; transform: rotate(7deg); }
+.top-date { grid-column: 3; justify-self: end; font-size: .9375rem; line-height: 1.3; color: var(--muted); text-align: right; }
+.shared-tools { padding: 0 0 18px; border-bottom: 1px solid var(--line); }
+.wish-toolbar { display: flex; align-items: center; gap: 8px; }
+.wish-emblem { margin: 0 2px 0 0; flex: none; line-height: 1; }
+.wish-emblem img { display: block; width: 40px; height: 40px; object-fit: contain; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wish-toolbar input, .share-form input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--white); font-size: 1rem; }
+.wish-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wish-entry { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding-left: 10px; overflow-wrap: anywhere; }
+.wish-entry button { min-width: 36px; }
+.share-state { margin: 5px 0 0 50px; color: var(--muted); font-size: .875rem; }
+.share-state:empty { display: none; }
+.share-form { display: grid; gap: 9px; margin-top: 18px; }
+.share-form label { color: var(--green); font-weight: 650; font-size: .875rem; }
+.share-feedback { color: var(--accent); font-size: .875rem; }
+.share-message { margin: 0 0 12px; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; margin: 24px 0 42px; background: var(--green); color: var(--white); }
+.hero-copy { align-self: center; padding: clamp(28px, 5.5vw, 68px); }
+.hero h1 { font: 700 clamp(2.35rem, 5.8vw, 4.4rem)/1.13 var(--display); letter-spacing: -.04em; margin: 0 0 17px; }
+.hero p { margin: 0; max-width: 23em; color: #eee7d9; }
+.hero-figure { min-width: 0; margin: 0; padding: 15px; background: var(--white); color: var(--ink); }
+.featured-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.featured-head h2 { font: 700 1.125rem/1.3 var(--display); color: var(--green); margin: 0; }
+.featured-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.featured-actions .text-button { color: var(--green); font-size: .875rem; }
+.featured-refresh { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--green); font-size: 1.4rem; line-height: 1; }
+.featured-refresh:hover { background: var(--paper); }
+.featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.featured-card { display: block; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.featured-card .photo-frame { display: block; aspect-ratio: 3 / 2; height: auto; }
+.featured-card .photo-fallback { display: grid; place-items: center; height: 100%; }
+.featured-card .photo-fallback[hidden] { display: none; }
+.featured-title { display: block; padding-top: 5px; font-weight: 650; font-size: .875rem; }
+.featured-card:hover .featured-title { text-decoration: underline; }
+.offline-status { display: block; color: var(--muted); font-size: .875rem; padding: 3px 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "wish" "pantry" "menu"; align-items: start; row-gap: 24px; }
+.maincol { display: contents; }
+#wishes { grid-area: wish; }
+#pantry { grid-area: pantry; min-width: 0; }
+#menu { grid-area: menu; min-width: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 0 0 14px; }
+.section-head h2, .modal-top h2 { margin: 0; font-family: var(--display); color: var(--green); line-height: 1.25; }
+.section-head h2 { font-size: clamp(1.45rem, 3vw, 2rem); }
+.section-head p { margin: 5px 0 0; font-size: .875rem; color: var(--muted); }
+.inventory-heading { align-items: center; }
+.inventory-heading h2 { flex: none; }
+.inventory-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 9px; }
+.text-button { flex-shrink: 0; padding: 7px 0; border: 0; background: none; color: var(--green); font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+.mobile-summary-link { display: none; }
+.home-detail #wishes { padding-bottom: 16px; }
+.pantry-card { padding: 16px 0 0; border-top: 1px solid var(--green); }
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+.search { min-width: 0; flex: 1; }
+.search input, .field input, .field select, .recipe-toolbar select { background: var(--white); border: 1px solid var(--line); border-radius: 2px; padding: 9px 12px; min-height: 42px; }
+.search input, .field input, .field select { width: 100%; }
+.primary, .secondary { border-radius: 2px; padding: 9px 13px; min-height: 42px; }
+.primary { border: 1px solid var(--green); background: var(--green); color: #fff; font-weight: 650; white-space: nowrap; }
+.primary:hover { background: #23382c; }
+.secondary { background: transparent; border: 1px solid var(--line); }
+.filters, .quick-row { display: flex; gap: 7px; }
+.filters { margin-bottom: 12px; overflow-x: auto; padding: 3px; }
+.chip, .quick { background: transparent; border: 1px solid var(--line); padding: 6px 10px; border-radius: 2px; color: var(--green); font-size: .875rem; white-space: nowrap; }
+.chip.active { border-color: var(--green); background: var(--green); color: #fff; }
+.quick:hover, .chip:not(.active):hover { background: #eae4d7; }
+.ingredient-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+.ingredient { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); min-width: 0; }
+.food-info { flex: 1; min-width: 0; padding-block: 8px; }
+.food-name { font-weight: 650; overflow-wrap: anywhere; }
+.food-qty { color: var(--muted); font-size: .875rem; }
+.remove, .close { color: var(--green); background: transparent; border: 0; min-width: 36px; min-height: 42px; font-size: 1.25rem; }
+.empty { grid-column: 1 / -1; padding: 22px 8px; text-align: center; color: var(--muted); }
+.subline { display: flex; justify-content: space-between; gap: 8px; padding: 12px 0 0; color: var(--muted); font-size: .875rem; }
+.quick-row { flex-wrap: wrap; margin-top: 12px; }
+.recipe-toolbar select { font-size: .875rem; max-width: 44%; }
+.recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 16px; border-top: 1px solid var(--green); padding-top: 17px; }
+.recipe { display: block; width: 100%; min-width: 0; text-align: left; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+.recipe:hover .recipe-name { text-decoration: underline; text-underline-offset: 4px; }
+.recipe-art { position: relative; display: block; aspect-ratio: 5 / 4; overflow: hidden; }
+.photo-frame { display: grid; place-items: center; width: 100%; height: 100%; background: #e9e2d5; overflow: hidden; }
+.photo-frame img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.photo-frame img[hidden], .photo-fallback[hidden] { display: none; }
+.photo-fallback { padding: 12px; color: var(--muted); font-size: .875rem; text-align: center; }
+.match { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); background: var(--white); color: var(--green); padding: 4px 7px; font-size: .75rem; font-weight: 750; line-height: 1.25; }
+.recipe-body { display: block; padding: 10px 0 12px; }
+.recipe-name { display: block; font: 700 clamp(1.02rem, 2.2vw, 1.3rem)/1.28 var(--display); overflow-wrap: anywhere; }
+.recipe-meta, .recipe-foot { display: block; font-size: .875rem; margin-top: 5px; color: var(--muted); }
+.recipe-foot { color: var(--accent); }
+.recipe-foot.ready { color: var(--green); }
+body.tool-page-open { overflow: hidden; }
+.tool-pages { position: fixed; inset: 0 0 var(--dock-height); z-index: 3; overflow: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 26px; background: var(--paper); }
+.tool-page-inner { width: min(100%, 760px); margin: 0 auto; padding: 20px clamp(16px, 5vw, 44px) 0; }
+.tool-panel h2 { margin: 0 0 8px; font: 700 clamp(1.8rem, 5vw, 2.75rem)/1.25 var(--display); color: var(--green); }
+.tool-panel > p { margin: 0 0 18px; }
+.tool-panel select { min-width: 0; }
+.tool-block { padding: clamp(14px, 4vw, 24px); background: var(--white); border: 1px solid var(--line); }
+.tool-block:not(:first-child) { margin-top: 16px; }
+.tool-block h3 { margin: 0 0 10px; font: 700 1.25rem/1.35 var(--display); color: var(--green); }
+.tool-block p { margin: 0 0 10px; }
+.tool-note { color: var(--muted); font-size: .875rem; }
+.tool-form { display: grid; gap: 14px; }
+.tool-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.random-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tool-panel .field label { color: var(--green); }
+.tool-form .primary { justify-self: start; }
+.tool-check { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 36px; }
+.tool-check input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
+.random-result:not(:empty) { margin-top: 16px; }
+.random-menu-summary { padding: 12px 0; border-bottom: 1px solid var(--fresh-edge); }
+.random-menu-summary h3 { margin: 0 0 4px; font: 700 1.25rem/1.35 var(--display); color: var(--green); }
+.random-menu-summary p { margin: 0; }
+.random-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; }
+.random-preview .photo-frame { aspect-ratio: 4 / 3; height: auto; }
+.random-steps { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.random-steps summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.calorie-examples { display: flex; flex-wrap: wrap; gap: 7px; }
+.calorie-results:not(:empty) { margin-top: 10px; }
+.food-matches, .meal-list { padding: 0; margin: 0 0 10px; list-style: none; }
+.food-matches > li, .meal-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.food-result-top, .meal-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.food-result-top strong { display: block; color: var(--green); }
+.food-result-top a { color: var(--green); text-underline-offset: 3px; }
+.calorie-results .secondary { flex-shrink: 0; font-size: .875rem; }
+.food-nutrition-details .detail-h { font-size: 1rem; margin-top: 14px; }
+.food-nutrition-details .nutrition-table { font-size: .85rem; }
+.food-nutrition-details .nutrition-table :is(td,th) { padding: 6px 5px; }
+.meal-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.meal-total { font-size: 1.15rem; color: var(--green); font-variant-numeric: tabular-nums; }
+.tool-source { display: block; margin-top: 10px; color: var(--muted); font-size: .8125rem; text-underline-offset: 3px; }
+.diet-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.diet-table th, .diet-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.diet-table thead, .diet-table tbody tr:first-child { background: var(--paper); }
+.diet-table tbody th { font-weight: 650; }
+.diet-notes { margin: 0; padding-inline-start: 1.25em; }
+.diet-notes li + li { margin-top: 8px; }
+.baby-week-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.baby-week-head p { margin: 0; }
+.baby-week-head .secondary { border-radius: 11px; }
+#babyWeekMenu { margin-top: 16px; }
+.baby-day summary { cursor: pointer; color: var(--green); font-weight: 700; }
+.baby-day summary span { margin-left: 7px; font-size: .875rem; font-weight: 400; color: var(--muted); }
+.baby-meals { margin: 10px 0 0; }
+.baby-meals div { padding: 8px 0; border-top: 1px solid var(--line); }
+.baby-meals dt { font-weight: 650; color: var(--green); }
+.baby-meals dd { margin: 2px 0 0; }
+.dock { position: fixed; inset: auto 0 0; z-index: 4; border-top: 1px solid var(--line); background: var(--white); padding-bottom: env(safe-area-inset-bottom); }
+.dock-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 65px; max-width: 720px; margin: 0 auto; padding-inline: 12px; }
+.dock button { display: grid; place-content: center; justify-items: center; gap: 1px; padding: 0 4px; border: 0; background: none; color: var(--green); font-size: .875rem; }
+.dock button[aria-pressed="true"] { background: #e9eee5; box-shadow: inset 0 2px var(--green); font-weight: 700; }
+.dock button:focus-visible { outline-offset: -5px; }
+.dock-icon { min-height: 23px; font-size: 1.4rem; line-height: 23px; }
+.dock-icon.word { font: 700 .83rem/23px system-ui, sans-serif; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; background: #24292199; padding: 20px; }
+.modal-backdrop.show { display: grid; }
+.modal { width: min(530px, 100%); max-height: 88vh; overflow: auto; overscroll-behavior: contain; padding: 22px; background: var(--white); box-shadow: 0 16px 45px #25252136; }
+.modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.modal-top h2 { font-size: 1.7rem; }
+.fields, .prep-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: grid; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field label, .ingredient-line, .prep-box, .missing-box, .ready-box { font-size: .875rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.recipe-detail-photo { margin: 0; }
+.recipe-detail-photo .photo-frame { height: clamp(175px, 40vh, 320px); }
+.recipe-source { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+.recipe-source input { width: 100%; min-height: 42px; padding: 7px; border: 1px solid var(--line); background: var(--paper); font-size: 1rem; }
+.recipe-views { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.nutrition-table { margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.nutrition-notes { margin-top: 12px; }
+.nutrition-notes summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.nutrition-notes li + li { margin-top: 4px; }
+.nutrition-link { color: var(--green); text-underline-offset: 3px; }
+.recipe-views .chip { min-height: 42px; }
+.recipe-view-note { margin: 0 0 10px; color: var(--muted); font-size: .875rem; }
+.recipe-original iframe { display: block; width: 100%; height: 60dvh; min-height: 240px; border: 1px solid var(--line); background: white; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 6px 13px; color: var(--muted); font-size: .875rem; }
+.detail-h { margin: 20px 0 8px; color: var(--green); font: 700 1.13rem/1.4 var(--display); }
+.ingredients-list { border-top: 1px solid var(--line); }
+.ingredient-line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ingredient-line span:last-child { color: var(--green); white-space: nowrap; }
+.prep-box > div { display: grid; gap: 3px; }
+.prep-box b { color: var(--green); }
+.missing-box, .ready-box, .cook-tip { border-left: 2px solid currentColor; padding: 9px 12px; margin-top: 14px; background: var(--paper); }
+.missing-box { color: var(--accent); }
+.ready-box, .cook-tip b { color: var(--green); }
+.cook-steps { padding-inline-start: 24px; }
+.cook-step { padding-inline-start: 6px; margin-bottom: 10px; }
+.cook-step::marker { color: var(--accent); font-weight: 700; }
+.cook-tip { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); }
+.toast { position: fixed; z-index: 9; bottom: calc(var(--dock-height) + 12px); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 14px; background: var(--green); color: white; opacity: 0; pointer-events: none; }
+.toast.show { opacity: 1; }
+.topbar { border-bottom: 1px dashed var(--fresh-edge); }
+.top-date { padding: 5px 9px; background: var(--fresh-yellow); border-radius: 999px; color: var(--fresh-ink); }
+.hero { gap: 10px; background: transparent; }
+.hero-copy { align-self: stretch; position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: center; border: 1px solid var(--fresh-edge); border-radius: 26px; color: var(--fresh-ink); background: var(--fresh-mint); }
+.hero-copy::before, .hero-copy::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
+.hero-copy::before { width: 10rem; height: 10rem; right: -2.3rem; top: -5.3rem; background: var(--fresh-yellow); }
+.hero-copy::after { width: 6.3rem; height: 6.3rem; right: 2.25rem; bottom: -4rem; background: #b8e5cf; }
+.hero-copy p { color: var(--fresh-ink); }
+.shared-tools { padding: 12px; border: 1px solid var(--fresh-peach-edge); border-radius: 20px; background: var(--fresh-peach); }
+.wish-emblem { border-radius: 50%; background: #fff7ea; }
+.wish-entry { border-color: var(--fresh-peach-edge); background: #fffaf4; border-radius: 14px; }
+#pantry { padding: 12px; border: 1px solid var(--fresh-edge); border-radius: 20px; background: #fafffb; }
+#pantry .inventory-heading h2, #calories h2, #dietGuide h2 { font-family: inherit; color: var(--fresh-ink); }
+.wish-toolbar input, #pantry .search input, .share-form input, .tool-form :is(input:not([type="checkbox"]), select) { border-radius: 12px; }
+.wish-toolbar input, .share-form input { border-color: var(--fresh-peach-edge); }
+#pantry .search input, .tool-form :is(input:not([type="checkbox"]), select) { border-color: var(--fresh-edge); }
+.wish-toolbar .primary, #pantry .primary, .tool-form .primary { border-radius: 12px; }
+.wish-toolbar .primary { color: #512c20; border-color: #ca8b6e; background: #ffbc9e; }
+.wish-toolbar .primary:hover { background: #ffaf8c; }
+#pantry .primary, .tool-form .primary { color: white; border-color: var(--fresh-ink); background: var(--fresh-ink); }
+#pantry .pantry-card { border-color: var(--fresh-edge); }
+#pantry .chip, .calorie-examples .chip { border-radius: 999px; }
+.tool-pages { background: var(--fresh-canvas); }
+.tool-form, #calories .tool-block, #dietGuide .tool-block { border-color: var(--fresh-edge); border-radius: 19px; background: #fbfffc; }
+#calories .secondary, #calorieResults .secondary { border-radius: 11px; }
+.dock { border-color: var(--fresh-edge); background: #fcfffb; }
+.dock-items { gap: 4px; padding-block: 3px; }
+.dock button { border-radius: 13px; color: var(--fresh-ink); }
+.dock button[aria-pressed="true"] { background: var(--fresh-mint); box-shadow: inset 0 0 0 1px var(--fresh-edge); }
+.dock-icon { display: grid; place-items: center; width: 30px; height: 27px; border-radius: 10px; background: var(--fresh-mint); }
+.dock-icon.fridge { position: relative; background: #e4effb; }
+.dock-icon.fridge::before { content: ""; width: 12px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; background: linear-gradient(currentColor, currentColor) center 4px / 100% 1px no-repeat; }
+.dock-icon.fridge::after { content: ""; position: absolute; top: 14px; left: 12px; width: 1px; height: 4px; border-radius: 1px; background: currentColor; }
+[data-tool="calories"] .dock-icon { background: var(--fresh-yellow); }
+[data-tool="dietGuide"] .dock-icon { background: var(--fresh-peach); }
+.modal:has(.share-message, #manageDone) { border: 1px solid var(--fresh-edge); border-radius: 20px; background: #fbfffc; }
+.modal:has(.share-message, #manageDone) :is(.primary, .secondary, .quick) { border-radius: 11px; }
+@media (max-width: 760px) {
+  .hero { margin-bottom: 24px; }
+}
+@media (max-width: 560px) {
+  .topbar { padding: 7px 0 10px; gap: 6px; }
+  .brand { transform: scale(1.16); }
+  .top-date { padding: 3px 5px; font-size: .78125rem; }
+  .shell { padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) calc(var(--dock-height) + 8px) max(12px, env(safe-area-inset-left)); }
+  .shell .topbar { padding-block: 4px 6px; }
+  .shell .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0 7px; }
+  .shell .hero-copy { padding: 3px 9px; border-radius: 11px; }
+  .shell .hero-copy::before { width: 7rem; height: 7rem; top: -4rem; right: -1.2rem; }
+  .shell .hero h1 { margin: 0; font-size: 1.22rem; line-height: 1.12; }
+  .shell .hero-copy p { display: none; }
+  .shell .hero-figure { padding: 3px 7px 6px; }
+  .shell .featured-head { gap: 5px; margin-bottom: 3px; }
+  .shell .featured-head h2 { font-size: .9375rem; }
+  .shell .featured-actions { gap: 3px; }
+  .shell .featured-actions .text-button { font-size: .75rem; padding-block: 5px; }
+  .shell .featured-refresh { width: 30px; height: 30px; }
+  .shell .featured-grid { gap: 4px 6px; }
+  .shell .featured-card .photo-frame { height: clamp(30px, calc(8dvh - 9px), 52px); aspect-ratio: auto; }
+  .shell .featured-title { padding-top: 2px; font-size: .75rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell .layout { row-gap: 7px; }
+  .shell .section-head { align-items: center; margin-bottom: 3px; }
+  .shell .section-head h2 { font-size: 1.1rem; }
+  .shell #wishes, .shell #pantry { padding: 3px 6px; border-radius: 12px; }
+  .shell .wish-toolbar { gap: 5px; }
+  .shell .wish-emblem img { width: 30px; height: 30px; }
+  .shell .wish-toolbar input, .shell #ingredientForm input { min-height: 38px; padding-block: 5px; }
+  .shell .toolbar .primary, .shell .wish-toolbar .primary { min-height: 38px; padding: 4px 8px; font-size: .875rem; }
+  .shell .inventory-actions { gap: 8px; }
+  .shell .pantry-card { padding-top: 5px; }
+  .shell #ingredientForm { margin-bottom: 0; }
+  .shell .mobile-summary-link { display: inline-block; }
+  .shell .mobile-summary-link, .shell #shareButton { padding-block: 4px; font-size: .75rem; }
+  .shell .share-state, .shell #wishList, .shell #clearBtn, .shell #filters, .shell #ingredients,
+  .shell #pantry .subline, .shell #offlineStatus, .shell #recipeCaption, .shell #recipeFilter { display: none; }
+  .shell #recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding-top: 5px; }
+  .shell #recipes .recipe:nth-child(n+4) { display: none; }
+  .shell #recipes .recipe-art { height: clamp(32px, calc(9dvh - 12px), 62px); aspect-ratio: auto; }
+  .shell #recipes .match { top: 3px; left: 3px; max-width: calc(100% - 6px); font-size: .625rem; padding: 2px 3px; }
+  .shell #recipes .recipe-body { padding: 3px 0; }
+  .shell #recipes .recipe-name { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell #recipes .recipe-meta, .shell #recipes .recipe-foot { display: none; }
+  .featured-grid { gap: 8px; }
+  .recipe-grid, .ingredient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recipe-grid { gap: 19px 12px; }
+  .random-preview { grid-template-columns: minmax(0, 1fr); }
+  .random-preview .photo-frame { aspect-ratio: 16 / 9; }
+  .random-menu.multiple .random-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+  .random-menu.multiple .random-preview .photo-frame { aspect-ratio: 1; }
+  .modal-backdrop { align-items: end; padding: 0; }
+  .modal { width: 100%; max-height: 90vh; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 560px) and (max-height: 590px) {
+  .shell { padding-bottom: calc(var(--dock-height) + 4px); }
+  .shell .topbar { padding-block: 3px 4px; }
+  .shell .layout { row-gap: 6px; }
+}
+@media (max-width: 560px) and (max-height: 520px) {
+  .shell .hero-copy { display: none; }
+  .shell .hero { margin-block: 4px 5px; }
+  .shell .layout { row-gap: 5px; }
+  .shell .featured-card .photo-frame, .shell #recipes .recipe-art { height: clamp(25px, calc(5dvh + 1px), 27px); }
+}
+@media (max-width: 350px) {
+  .top-date { max-width: calc(100% - 8px); text-wrap: balance; }
+}
+</style></head>
+<body><div class="shell" id="homePage">
+<header class="topbar">
+  <div class="brand" role="img" aria-label="胡闹厨房">
+    <img src="./icons/brand-header.png" alt="" width="640" height="265">
+    <span class="brand-caption" aria-hidden="true"><span>胡</span><span>闹</span><span>厨</span><span>房</span></span>
+  </div>
+  <time class="top-date" id="today"></time>
+</header>
+<section class="hero" aria-label="今日菜谱">
+  <div class="hero-copy">
+    <h1>今天吃什么？</h1>
+    <p>记下家里的食材，找出今天能做的菜。</p>
+  </div>
+  <section class="hero-figure" aria-labelledby="featuredHeading">
+    <div class="featured-head">
+      <h2 id="featuredHeading">宝宝餐</h2>
+      <div class="featured-actions">
+        <button type="button" class="text-button" id="featuredMore" aria-haspopup="dialog">全部菜谱</button>
+        <button type="button" class="featured-refresh" id="shuffleFeatured" aria-label="换一批宝宝菜谱" title="换一批宝宝菜谱">↻</button>
+      </div>
+    </div>
+    <div class="featured-grid" id="featuredDish" aria-live="polite"></div>
+  </section>
+</section>
+<div class="layout">
+  <main class="maincol">
+    <section class="shared-tools" id="wishes" aria-labelledby="wishesHeading">
+      <form class="wish-toolbar" id="wishForm">
+        <h2 class="wish-emblem" id="wishesHeading"><img src="./icons/hungry-bun.png" alt="" width="40" height="40"><span class="visually-hidden">我想吃</span></h2>
+        <input id="wishName" maxlength="40" required placeholder="今天想吃什么？" aria-label="想吃的菜名">
+        <button type="submit" class="primary">添加菜名</button>
+        <button type="button" class="text-button mobile-summary-link" data-home-section="wishes" aria-label="查看想吃清单">清单</button>
+      </form>
+      <p class="share-state" id="shareState"></p>
+      <ul class="wish-list" id="wishList" aria-label="想吃的菜"></ul>
+    </section>
+    <section id="pantry" aria-labelledby="pantryHeading">
+      <div class="section-head inventory-heading">
+        <h2 id="pantryHeading">我的食材</h2>
+        <div class="inventory-actions">
+          <button class="text-button" id="shareButton">共享库存</button>
+          <button class="text-button" id="clearBtn">管理库存</button>
+          <button type="button" class="text-button mobile-summary-link" data-home-section="pantry">全部食材</button>
+        </div>
+      </div>
+      <div class="pantry-card">
+        <form class="toolbar" id="ingredientForm">
+          <label class="search"><input id="ingredientName" list="ingredientOptions" maxlength="40" placeholder="输入食材" aria-label="输入食材" autocomplete="off" required></label>
+          <datalist id="ingredientOptions"></datalist>
+          <button class="primary" type="submit">添加</button>
+        </form>
+        <div class="filters" id="filters"></div>
+        <div class="ingredient-grid" id="ingredients"></div>
+        <div class="subline"><span id="ingredientCount"></span><span id="pantryStatus">库存保存在当前浏览器</span></div>
+        <small class="offline-status" id="offlineStatus" role="status"></small>
+      </div>
+    </section>
+    <section class="recipe-section" id="menu" aria-labelledby="menuHeading">
+      <div class="section-head recipe-toolbar">
+        <div><h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption">按现有食材匹配</p></div>
+        <select id="recipeFilter" aria-label="筛选菜谱"><option value="all">江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="快手">快手菜</option><option value="家常">家常菜</option><option value="清爽">清爽</option></select>
+        <button type="button" class="text-button mobile-summary-link" data-home-section="menu">全部推荐</button>
+      </div>
+      <div class="recipe-grid" id="recipes"></div>
+    </section>
+  </main>
+</div>
+</div>
+<div class="tool-pages" id="toolPages" hidden>
+<div class="tool-page-inner">
+  <div class="home-detail" id="homeDetail" hidden></div>
+  <section class="tool-panel" id="randomRecipes" aria-labelledby="randomHeading" hidden>
+    <h2 id="randomHeading" tabindex="-1">帮我随机生成菜谱</h2>
+    <p class="tool-note">按人数配一桌菜，优先用家里已有的食材。</p>
+    <form class="tool-block tool-form" id="randomRecipeForm">
+      <div class="random-filters">
+        <div class="field">
+          <label for="randomServings">用餐人数</label>
+          <select id="randomServings"><option value="1">1 人</option><option value="2" selected>2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option><option value="6">6 人</option></select>
+        </div>
+        <div class="field">
+          <label for="randomTaste">口味</label>
+          <select id="randomTaste"><option value="">不限口味</option><option>清淡</option><option>咸鲜</option><option>香辣</option><option>酸甜</option></select>
+        </div>
+        <div class="field">
+          <label for="randomDiet">荤素</label>
+          <select id="randomDiet"><option value="">荤素不限</option><option value="meat">荤菜</option><option value="veg">素菜（可含蛋奶）</option><option value="plant">纯素</option></select>
+        </div>
+        <div class="field">
+          <label for="randomScope">菜系</label>
+          <select id="randomScope"><option value="home">家常菜 · 江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="toddler">2 岁半宝宝菜</option></select>
+        </div>
+      </div>
+      <label class="tool-check"><input type="checkbox" id="pantryOnly">只推荐主料齐全的菜</label>
+      <button class="primary" type="submit" id="randomRecipeButton">随机生成菜谱</button>
+    </form>
+    <div class="random-result" id="randomRecipeResult"></div>
+    <div class="visually-hidden" id="randomRecipeStatus" role="status"></div>
+  </section>
+  <section class="tool-panel" id="calories" aria-labelledby="caloriesHeading" hidden>
+    <h2 id="caloriesHeading" tabindex="-1">食物营养</h2>
+    <p class="tool-note">按可食重量查看能量、营养成分、GI 和人群提示。请选择和实际食物相符的生熟做法。</p>
+    <form class="tool-block tool-form" id="calorieForm">
+      <div class="tool-fields">
+        <div class="field">
+          <label for="calorieFood">食物名称</label>
+          <input id="calorieFood" type="search" placeholder="例如米饭、鸡蛋、土豆" autocomplete="off" maxlength="40" required>
+        </div>
+        <div class="field">
+          <label for="calorieWeight">可食重量（克）</label>
+          <input id="calorieWeight" type="number" inputmode="decimal" min="0.1" step="any" value="100" required>
+        </div>
+      </div>
+      <div class="calorie-examples" id="calorieExamples" aria-label="常查食物">
+        <button class="chip" type="button" data-food="米饭">米饭</button>
+        <button class="chip" type="button" data-food="鸡蛋">鸡蛋</button>
+        <button class="chip" type="button" data-food="食用油">食用油</button>
+      </div>
+      <button class="primary" type="submit">查询营养</button>
+    </form>
+    <div class="calorie-results" id="calorieResults" aria-live="polite"></div>
+    <section class="tool-block" aria-labelledby="mealHeading">
+      <div class="meal-header">
+        <h3 id="mealHeading" tabindex="-1">一餐合计</h3>
+        <strong id="mealTotal" class="meal-total" role="status">0 千卡</strong>
+      </div>
+      <p class="tool-note" id="mealHint">从上方查询结果加入食物，可以一并计算用掉的食用油。</p>
+      <ul class="meal-list" id="mealItems"></ul>
+      <button class="secondary" type="button" id="clearMeal" hidden>清空本餐</button>
+    </section>
+    <a class="tool-source" href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener noreferrer">数据来源 · USDA FoodData Central</a>
+  </section>
+  <section class="tool-panel" id="dietGuide" aria-labelledby="dietHeading" hidden>
+    <h2 id="dietHeading" tabindex="-1">宝宝食谱</h2>
+    <p class="tool-note">适合已能吃软碎家常食物的 2 岁半孩子。每天安排三餐和两次加餐，克数为可食生重，谷物按干重。</p>
+    <div class="tool-block baby-week-head">
+      <div>
+        <h3 id="babyWeekHeading">本周菜单</h3>
+        <p class="tool-note" id="babyWeekRange" role="status"></p>
+      </div>
+      <button class="secondary" type="button" id="refreshBabyWeek">↻ 刷新本周菜单</button>
+    </div>
+    <div id="babyWeekMenu" aria-labelledby="babyWeekHeading"></div>
+    <details class="tool-block nutrition-notes">
+      <summary>每日参考量、编排依据和备餐安全</summary>
+      <table class="diet-table nutrition-table">
+        <thead><tr><th scope="col">项目</th><th scope="col">2–3 岁建议量</th><th scope="col">菜单备餐量</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">谷类</th><td>75–125 克</td><td>110 克（干重）</td></tr>
+          <tr><th scope="row">蔬菜</th><td>100–200 克</td><td>175 克</td></tr>
+          <tr><th scope="row">水果</th><td>100–200 克</td><td>125 克</td></tr>
+          <tr><th scope="row">鱼、禽、畜肉</th><td>50–75 克</td><td>60 克，鱼和肉合计</td></tr>
+          <tr><th scope="row">蛋类</th><td>约 50 克</td><td>50 克，约 1 个</td></tr>
+          <tr><th scope="row">奶类</th><td>350–500 毫升</td><td>400 毫升，分两次</td></tr>
+          <tr><th scope="row">大豆</th><td>5–15 克</td><td>搭配嫩豆腐 35 克，豆腐为成品重</td></tr>
+          <tr><th scope="row">烹调油</th><td>10–20 克</td><td>15 克，分三餐</td></tr>
+          <tr><th scope="row">食盐</th><td>少于 2 克</td><td>清淡烹调，咸味调料也计入食盐当量</td></tr>
+          <tr><th scope="row">饮水</th><td>600–700 毫升</td><td>白水，分多次饮用</td></tr>
+        </tbody>
+      </table>
+      <ul class="diet-notes">
+        <li>食材切细、煮软。鱼去皮去骨后再逐口检查鱼刺，肉、鱼和蛋都充分熟透。孩子坐着吃，大人在旁照看。</li>
+        <li>奶选巴氏杀菌或常温灭菌原味奶，水果软熟后切碎。避免整粒坚果、整颗葡萄、硬生果蔬块和含糖饮料。</li>
+        <li>表中是备餐参考量，按孩子食欲和活动量调整，不强迫吃完。已知过敏或有医嘱限食时，按医护给的替换方案执行。</li>
+      </ul>
+      <p class="tool-note">全天果蔬合计约 300 克，覆盖世卫组织对 2–5 岁儿童至少 250 克的建议。膳食纤维的实际摄入量随食材和进食量变化。</p>
+      <a class="tool-source" href="https://www.nhc.gov.cn/wjw/c100378/202402/afd5dda4bd6745fda10aad8d43a16369/files/1732845128961_34845.pdf#page=14" target="_blank" rel="noopener noreferrer">国家卫生健康委 · 2–3 岁各类食物参考量</a>
+      <a class="tool-source" href="https://www.who.int/zh/news-room/fact-sheets/detail/healthy-diet/" target="_blank" rel="noopener noreferrer">世卫组织《健康饮食》</a>
+      <a class="tool-source" href="https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html" target="_blank" rel="noopener noreferrer">CDC · 幼儿噎食预防</a>
+    </details>
+  </section>
+</div>
+</div>
+<nav class="dock" id="toolDock" aria-label="厨房导航">
+  <div class="dock-items">
+    <button type="button" id="dockHome" aria-controls="homePage" aria-pressed="true"><span class="dock-icon fridge" aria-hidden="true"></span>冰箱有啥</button>
+    <button type="button" data-tool="randomRecipes" aria-controls="randomRecipes" aria-pressed="false"><span class="dock-icon" aria-hidden="true">↻</span>随机菜谱</button>
+    <button type="button" data-tool="calories" aria-controls="calories" aria-pressed="false"><span class="dock-icon word" aria-hidden="true">kcal</span>食物营养</button>
+    <button type="button" data-tool="dietGuide" aria-controls="dietGuide" aria-pressed="false"><span class="dock-icon" aria-hidden="true">≡</span>宝宝食谱</button>
+  </div>
+</nav>
+<div class="modal-backdrop" id="modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-top"><h2 id="modalTitle">记一笔食材</h2><button class="close" id="closeModal" aria-label="关闭">×</button></div><div id="modalContent"></div></section></div><div class="toast" id="toast"></div>
+<script src="./recipe-nutrition.js"></script>
+<script>
+const catalog=[['西红柿','蔬菜'],['鸡蛋','蛋奶'],['青椒','蔬菜'],['土豆','蔬菜'],['鸡胸肉','肉类'],['豆腐','豆制品'],['洋葱','蔬菜'],['胡萝卜','蔬菜'],['菠菜','蔬菜'],['虾仁','海鲜'],['香菇','蔬菜'],['面条','主食'],['米饭','主食'],['牛肉','肉类'],['黄瓜','蔬菜'],['玉米','蔬菜'],['牛奶','蛋奶'],['葱','调味'],['蒜','调味'],['生姜','调味'],['培根','肉类'],['白菜','蔬菜'],['金针菇','蔬菜'],['三文鱼','海鲜'],['酸奶','蛋奶']];
+const dataKey='xiaojia-pantry-v1';let pantry=JSON.parse(localStorage.getItem(dataKey)||'[]');let activeCat='全部';
+const recipes=[
+{name:'番茄炒蛋',time:12,level:'简单',taste:'快手',items:['西红柿','鸡蛋'],season:['葱'],steps:['西红柿切块，鸡蛋加少许盐打散。','少油下西红柿炒出汁，倒回鸡蛋翻炒，加盐调味。'],note:'酸甜开胃，拌米饭刚刚好。'},
+{name:'青椒土豆丝',time:15,level:'简单',taste:'家常',items:['青椒','土豆'],season:['蒜'],steps:['土豆去皮切细丝，放入清水中冲洗。','热锅爆香蒜末，大火下土豆丝和青椒丝翻炒至断生，加盐和醋调味。'],note:'爽脆清香的一道家常小炒。'},
+{name:'香煎鸡胸肉',time:20,level:'简单',taste:'快手',items:['鸡胸肉'],season:['蒜','生姜'],steps:['鸡胸肉擦干，横切成较薄的肉片。','平底锅中火煎至两面金黄且内部熟透，可配土豆或蔬菜。'],note:'切薄一些更容易熟，口感也更嫩。'},
+{name:'家常麻婆豆腐',time:20,level:'适中',taste:'家常',items:['豆腐'],season:['蒜','生姜'],steps:['豆腐切小块，轻轻焯水后沥干。','放入豆腐小火煮几分钟，勾薄芡，撒上葱花。'],note:'手边有肉末的话，可以一起炒香。'},
+{name:'土豆胡萝卜炖鸡',time:35,level:'适中',taste:'家常',items:['土豆','鸡胸肉'],season:['洋葱'],steps:['鸡肉、土豆和胡萝卜切块，洋葱切片。','加入土豆、胡萝卜和热水，小火炖至软熟，加盐调味。'],note:'暖呼呼的一锅，适合多做一顿。'},
+{name:'青椒炒鸡丁',time:18,level:'简单',taste:'快手',items:['鸡胸肉','青椒'],season:['蒜'],steps:['鸡胸肉切丁，用盐和少许淀粉抓匀。','先将鸡丁炒至变色，加入青椒翻炒熟透，调味即可。'],note:'鸡丁提前抓匀腌一下，口感更嫩。'},
+{name:'胡萝卜煎蛋饼',time:15,level:'简单',taste:'快手',items:['鸡蛋','胡萝卜'],season:['葱'],steps:['胡萝卜擦细丝，鸡蛋打散。','小火煎至凝固翻面，煎熟后切块。'],note:'切成小块，早餐和便当都方便。'},
+{name:'土豆浓汤',time:30,level:'简单',taste:'清爽',items:['土豆','牛奶'],season:[],steps:['土豆切小块蒸熟，洋葱切碎炒软。','用勺子压碎或搅打顺滑，加少许牛奶和盐调味。'],note:'不需要奶油也能做得绵密。'},
+{name:'西红柿豆腐汤',time:16,level:'简单',taste:'清爽',items:['西红柿','豆腐'],season:['葱'],steps:['西红柿切块，豆腐切小块。','加入豆腐煮几分钟，加盐调味，撒葱花。'],note:'清淡暖胃，做起来也很省时。'},
+{name:'土豆鸡肉焖饭',time:35,level:'家常',taste:'家常',items:['米饭','鸡胸肉'],season:['洋葱'],steps:['鸡肉、土豆和洋葱切小块。','和生米及适量水一起放入电饭煲煮熟即可。'],note:'用剩米饭的话，配菜炒熟拌匀也很香。'},
+{name:'番茄虾仁意面',time:22,level:'适中',taste:'清爽',items:['西红柿','面条'],season:['蒜'],steps:['面条煮至喜欢的口感，留半碗煮面水。','放入面条拌匀，按口味加盐和黑胡椒。'],note:'加入少量煮面水，酱汁更容易裹住面条。'},
+{name:'香菇青菜面',time:18,level:'简单',taste:'快手',items:['面条','菠菜'],season:['葱'],steps:['香菇切片，菠菜洗净。','放入面条煮熟，最后加入菠菜烫软，调味盛出。'],note:'一碗热汤面，十几分钟就能上桌。'},
+{name:'蒜香虾仁炒蛋',time:15,level:'简单',taste:'快手',items:['虾仁','鸡蛋'],season:['蒜'],steps:['虾仁擦干，鸡蛋打散。','倒回虾仁，加蒜末和少许盐翻匀。'],note:'鲜香省时，搭配米饭或面包都合适。'}];
+const recipeGuides = {
+  "番茄炒蛋": {
+    "yield": "按食材量",
+    "prep": "约 5 分钟",
+    "tools": "炒锅",
+    "ingredients": [
+      "西红柿 适量",
+      "鸡蛋 适量",
+      "葱花、盐 各少许",
+      "番茄酱 可选"
+    ],
+    "steps": [
+      "番茄切块，鸡蛋打散。先把蛋液下锅炒成块，盛出。",
+      "锅里补油，炒香葱花。用大葱时可炒至微黄，小葱出香就够。",
+      "加入番茄和盐翻炒，等番茄析出汁水。番茄味淡时可以加少许番茄酱。",
+      "把鸡蛋倒回锅，让蛋块裹上番茄汁后出锅。"
+    ],
+    "tip": "原菜谱没有规定用量，按番茄酸甜和自己的口味调盐。"
+  },
+  "青椒土豆丝": {
+    "yield": "约 2 人份",
+    "prep": "约 8 分钟",
+    "tools": "汤锅、炒锅",
+    "ingredients": [
+      "土豆 1 个",
+      "青椒 半个",
+      "红甜椒 半个",
+      "白醋 2 至 3 勺（焯水用）",
+      "盐、鸡精、味精 适量"
+    ],
+    "steps": [
+      "土豆和青红椒切成丝，土豆丝用清水冲一下。",
+      "烧一锅水，加白醋。土豆丝入水焯到半熟，捞出冲凉并沥干。",
+      "炒锅放油并转锅润开，油热后下土豆丝和青红椒丝，大火翻炒。",
+      "加盐和适量鸡精、味精，再炒约 1 至 2 分钟，土豆丝刚熟时装盘。"
+    ],
+    "tip": "先用醋水焯，再快炒，是原菜谱保持口感爽脆的做法。"
+  },
+  "香煎鸡胸肉": {
+    "yield": "约 2 至 3 人份",
+    "prep": "至少冷藏腌 3 小时",
+    "tools": "平底锅",
+    "ingredients": [
+      "鸡胸肉 500 克",
+      "蒜 2 至 3 瓣，煎制另备",
+      "生抽 1 勺",
+      "蚝油 半勺",
+      "黑胡椒、盐、淀粉 各少许",
+      "孜然、五香粉、迷迭香、百里香 可选"
+    ],
+    "steps": [
+      "鸡胸擦干，切成厚薄相近的薄片。",
+      "加入蒜末、盐、黑胡椒、生抽、蚝油，按口味加五香粉和孜然。拌一点淀粉，把腌料抹匀。",
+      "加盖冷藏至少 3 小时。煎前备蒜瓣和香草，没有香草也可省去。",
+      "平底锅用橄榄油煎鸡片，翻面煎到两面上色并熟透。"
+    ],
+    "tip": "生抽和蚝油都带咸味，盐先少放；最厚处中心达到 74°C 后出锅。",
+    "summary": "薄切后腌透，再用蒜和香草煎出香味。"
+  },
+  "家常麻婆豆腐": {
+    "yield": "约 2 人份",
+    "prep": "约 8 分钟",
+    "tools": "炒锅",
+    "ingredients": [
+      "豆腐 300 克（嫩豆腐）",
+      "葱末 20 克",
+      "蒜末 10 克",
+      "郫县豆瓣酱或豆豉 30 克",
+      "辣椒酱 20 克",
+      "花椒 15 克（按口味）",
+      "糖、盐、味精、水淀粉 适量"
+    ],
+    "steps": [
+      "花椒用小火干炒到出香，放凉后碾碎。豆腐切成约 1 厘米的方块。",
+      "豆腐和少量盐一起下冷水，煮开后捞出沥水。",
+      "热锅下油，先炒香豆瓣酱和辣椒酱，再下葱蒜末。倒入豆腐，加一点糖和一碗水。",
+      "煮开后淋水淀粉收浓，盛出撒花椒粉和葱末。"
+    ],
+    "tip": "豆瓣酱已有咸味。用豆豉代替时，先把豆豉碾碎。"
+  },
+  "土豆胡萝卜炖鸡": {
+    "yield": "约 2 至 3 人份",
+    "prep": "腌制 20 分钟",
+    "tools": "炒锅、砂锅",
+    "ingredients": [
+      "鸡肉 半只",
+      "土豆 1 个",
+      "胡萝卜 1 根",
+      "青椒 1 个",
+      "料酒 4 勺",
+      "酱油 约 4 勺，炖煮另备",
+      "蚝油 1 勺",
+      "冰糖 约 6 小粒",
+      "葱、姜 适量"
+    ],
+    "steps": [
+      "鸡块擦干，拌料酒和酱油腌约 20 分钟；土豆、胡萝卜和青椒切块。",
+      "热锅下油，炒香葱姜，再加鸡块煸到表面微黄，转入砂锅。",
+      "放进土豆、胡萝卜、蚝油、冰糖和少量酱油，加水刚没过食材，炖到鸡肉熟透、根茎菜变软。",
+      "汤汁快收好时放青椒，再煮约 2 分钟即可。"
+    ],
+    "tip": "青椒留到最后放；若用鸡胸代替半只鸡，按肉块厚度调整时间。"
+  },
+  "青椒炒鸡丁": {
+    "yield": "约 2 人份",
+    "prep": "约 8 分钟，腌制另计",
+    "tools": "炒锅",
+    "ingredients": [
+      "鸡胸肉 150 克（或鸡腿肉）",
+      "青椒 150 克",
+      "胡萝卜 150 克",
+      "姜、蒜、料酒、淀粉 各适量",
+      "蚝油、油、盐 各少许"
+    ],
+    "steps": [
+      "鸡肉切丁，用姜丝、蒜蓉、油、盐、料酒和淀粉拌匀略腌。",
+      "青椒和胡萝卜切成大小相近的块。",
+      "热油下鸡丁，表面大半变色时加青椒和胡萝卜，一起炒到鸡肉熟透。",
+      "最后尝味补盐，加少量蚝油炒匀。"
+    ],
+    "tip": "鸡丁先腌能入味；胡萝卜切薄一点，和青椒更容易同时熟。"
+  },
+  "胡萝卜煎蛋饼": {
+    "yield": "约 1 至 2 人份",
+    "prep": "面糊静置 5 分钟",
+    "tools": "不粘平底锅",
+    "ingredients": [
+      "鸡蛋 1 个",
+      "胡萝卜 半根切碎",
+      "全麦粉 40 克",
+      "玉米面 20 克",
+      "鹰嘴豆粉 20 克",
+      "小葱 1 根",
+      "水 100 毫升",
+      "五香粉、胡椒粉、姜粉、盐 适量",
+      "熟芝麻 适量",
+      "面糊用油 10 毫升，煎制另备"
+    ],
+    "steps": [
+      "把胡萝卜和小葱切碎。除芝麻和煎饼用的油外，将其他材料拌成均匀的面糊，放 5 分钟。",
+      "平底锅放油，用中火摊开面糊，撒熟芝麻，盖上锅盖煎约 3 分钟。",
+      "饼能轻轻晃动时，用铲子分成四块逐一翻面，煎到两面熟透。"
+    ],
+    "tip": "原配方用三种粉调成面糊，全程以饼中心凝固为准。"
+  },
+  "土豆浓汤": {
+    "yield": "约 2 人份",
+    "prep": "约 8 分钟",
+    "tools": "平底锅、搅拌机、小锅",
+    "ingredients": [
+      "土豆 2 个",
+      "牛奶 250 毫升",
+      "清水 200 毫升",
+      "黄油、帕玛森芝士 适量",
+      "盐、黑胡椒 适量"
+    ],
+    "steps": [
+      "土豆去皮切片。平底锅融化黄油，两面煎土豆片，撒盐和黑胡椒。",
+      "把熟软的土豆片放入搅拌机，加入牛奶打成细糊。",
+      "倒回锅中兑清水搅匀，加帕玛森芝士，小火搅到芝士融化、汤变浓。",
+      "盛出后按口味补一点胡椒和芝士。"
+    ],
+    "tip": "稠度可以用水或牛奶调，做稠一点适合蘸烤面包。",
+    "summary": "煎过的土豆加牛奶打碎，最后用帕玛森芝士收浓。"
+  },
+  "西红柿豆腐汤": {
+    "yield": "约 2 人份",
+    "prep": "约 5 分钟",
+    "tools": "汤锅",
+    "ingredients": [
+      "西红柿 3 个（中等）",
+      "豆腐 2 盒",
+      "葱白 1 根",
+      "油 半小匙",
+      "盐 1 茶匙",
+      "白胡椒粉 约 1/3 小匙"
+    ],
+    "steps": [
+      "豆腐切块，番茄去蒂切成稍大的块，葱白切段。",
+      "汤锅加油，先煸香葱白。放番茄翻拌，盖盖约 3 分钟，让它变软出汁。",
+      "加相当于成品汤碗八分满的水，再放豆腐、盐和白胡椒，盖盖煮到沸腾。",
+      "尝汤调整咸淡，关火盛出。"
+    ],
+    "tip": "原菜谱没有把番茄切碎，汤里能吃到完整的软番茄块。"
+  },
+  "土豆鸡肉焖饭": {
+    "yield": "约 1 人份",
+    "prep": "鸡肉腌 15 分钟",
+    "tools": "炒锅、电饭煲",
+    "ingredients": [
+      "大米 1 人份",
+      "鸡胸肉 1 块",
+      "土豆 2 个",
+      "蒜 2 瓣",
+      "蚝油 1 勺",
+      "生抽 2 勺",
+      "盐 约 4 克",
+      "淀粉、胡椒粉、油 适量"
+    ],
+    "steps": [
+      "鸡胸切条，用蚝油和淀粉抓匀，腌约 15 分钟。土豆切块，蒜切片。",
+      "炒锅放少许油，用大火爆香蒜片，下鸡胸炒到外层变色，再放土豆翻炒。",
+      "用蚝油、生抽、盐和胡椒粉调味，把土豆炒到筷子稍用力能插入。",
+      "大米淘洗后放入电饭煲，水可比平时略多。铺上炒好的配料，用正常煮饭程序。",
+      "饭熟后把米饭和配料翻匀再盛。"
+    ],
+    "tip": "原菜谱是生米焖饭，和用剩饭炒制的做法不同。"
+  },
+  "番茄虾仁意面": {
+    "yield": "约 2 人份",
+    "prep": "约 12 分钟",
+    "tools": "煮面锅、炒锅",
+    "ingredients": [
+      "面条 约 200 克（意大利面）",
+      "虾仁 12 只，可另备虾头",
+      "西红柿 2 至 3 个",
+      "圣女果 约 180 克",
+      "洋葱 半个",
+      "蒜 4 至 5 瓣",
+      "西兰花 约 100 克（可选）",
+      "番茄酱 约 50 克",
+      "橄榄油 20 克、黄油 10 克",
+      "糖 2 至 3 克，盐、胡椒、料酒、罗勒碎和芝士粉 适量"
+    ],
+    "steps": [
+      "西兰花焯水。番茄去皮切丁，圣女果切半，蒜和洋葱切碎。虾剥壳去线，用白胡椒、料酒拌一下。",
+      "意面在加盐的沸水里煮约 7 至 8 分钟，同时另开锅做酱。",
+      "橄榄油和黄油烧热。如有虾头，煎黄后压出虾油，再捞走虾头。用这锅油煎熟虾仁并先盛出。",
+      "用锅中余油炒香洋葱和蒜，倒入两种番茄、番茄酱、糖、盐和香料，中小火煮到略稠。",
+      "放回虾仁和西兰花，拌入沥干的意面，关火后撒芝士粉和黑胡椒。"
+    ],
+    "tip": "原作先用虾头出油。只买虾仁时，可省掉熬虾油这一步。"
+  },
+  "香菇青菜面": {
+    "yield": "约 3 人份",
+    "prep": "约 10 分钟",
+    "tools": "汤锅",
+    "ingredients": [
+      "面条 3 人份",
+      "香菇 14 朵",
+      "青菜 1 把",
+      "番茄 半个",
+      "蚝油、生抽 各 2 勺",
+      "盐 适量"
+    ],
+    "steps": [
+      "香菇略泡洗后切成丁，青菜洗净。",
+      "中小火用少许油炒香菇丁，加一点盐，炒到蘑菇出汁、汁液开始变浓。",
+      "加热水煮开，用蚝油、生抽和盐调味，盖上锅盖再煮约 5 分钟。",
+      "下面条拨散，面条快熟时再下青菜；面心没有硬芯即可起锅，最后放几片烫过的番茄。"
+    ],
+    "tip": "步骤按同一作者在下厨房公开的菌汤面版本整理。",
+    "summary": "把香菇炒出浓汁后煮汤，是这碗面的关键。"
+  },
+  "蒜香虾仁炒蛋": {
+    "yield": "约 2 人份",
+    "prep": "约 8 分钟",
+    "tools": "炒锅",
+    "ingredients": [
+      "虾仁 适量",
+      "鸡蛋 适量",
+      "蒜、姜、青椒、小米辣 适量",
+      "料酒、盐 适量",
+      "生抽、蚝油 各 1 勺",
+      "食用油 适量"
+    ],
+    "steps": [
+      "虾仁去线并在背上浅划一刀，蒜、姜和两种辣椒切碎。",
+      "鸡蛋加盐和料酒打匀，再把虾仁拌入蛋液。热锅放油，倒入混合液炒到蛋液成块，先盛出来。",
+      "另起锅炒香蒜末和辣椒碎，倒入约半碗清水，加生抽、蚝油和盐煮沸。",
+      "把虾仁和鸡蛋倒回调味汁，翻炒均匀，确认虾仁和鸡蛋都熟透后盛出。"
+    ],
+    "tip": "这份原菜谱是先把虾拌入蛋，再用青椒蒜汁回锅。"
+  }
+};
+const onlineRecipes = {
+  "番茄炒蛋": {
+    "url": "https://m.xiachufang.com/recipe/107724029/",
+    "author": "库库嘴里炫",
+    "image": "https://i2.chuimg.com/e68cfa32f5dd4c4ebafa9a96edb5c1b2_800w_1066h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "青椒土豆丝": {
+    "url": "https://www.xiachufang.com/recipe/107032007/",
+    "author": "小夜厨娘",
+    "image": "https://i2.chuimg.com/bf899773362f4affb05a94bb4e3eb893_1015w_867h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "香煎鸡胸肉": {
+    "url": "https://www.xiachufang.com/recipe/107302220/",
+    "author": "佳滢",
+    "image": "https://i2.chuimg.com/48468b01a47244ef9c63dce5ccb89de3_1652w_1280h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "家常麻婆豆腐": {
+    "url": "https://m.xiachufang.com/recipe/1001804/",
+    "author": "郭大媄",
+    "image": "https://i2.chuimg.com/360bbb26873b11e6b87c0242ac110003_640w_480h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "土豆胡萝卜炖鸡": {
+    "url": "https://m.xiachufang.com/recipe/103892746/",
+    "author": "小彤彤想练出马甲线",
+    "image": "https://i2.chuimg.com/7340e8eabced4362ad49ba87a3644fe4_864w_864h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "青椒炒鸡丁": {
+    "url": "https://m.xiachufang.com/recipe/1013775/",
+    "author": "莫言catlam",
+    "image": "https://i2.chuimg.com/4f645600874f11e6a9a10242ac110002_475w_296h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "胡萝卜煎蛋饼": {
+    "url": "https://m.xiachufang.com/recipe/102764488/",
+    "author": "紫苏嗯77",
+    "image": "https://i2.chuimg.com/672c012847664e19baa59903c9c8acbd_1500w_2000h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "土豆浓汤": {
+    "url": "https://m.xiachufang.com/recipe/105954861/",
+    "author": "ImEva_",
+    "image": "https://i2.chuimg.com/9521f256782a4401b8dcf3ae0ac46c11_3072w_4096h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "西红柿豆腐汤": {
+    "url": "https://icook.tw/recipes/435774",
+    "author": "Amy's Kitchen",
+    "image": "https://tokyo-kitchen.icook.network/uploads/recipe/cover/435774/8c1186d5ce25e11c.jpg",
+    "site": "爱料理"
+  },
+  "土豆鸡肉焖饭": {
+    "url": "https://m.xiachufang.com/recipe/104055892/",
+    "author": "Mia小厨房呀",
+    "image": "https://i2.chuimg.com/2ca3ccd8a2aa43ce95ad6045900b4649_1080w_864h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "番茄虾仁意面": {
+    "url": "https://m.xiachufang.com/recipe/103777687/",
+    "author": "月牙w",
+    "image": "https://i2.chuimg.com/0f33741b3eb443be8bd483b1f01153b7_1153w_923h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  },
+  "香菇青菜面": {
+    "url": "https://m.douguo.com/cookbook/1645232.html?f=www",
+    "author": "千寻树",
+    "image": "https://cp1.douguo.com/upload/caiku/9/e/9/750_9ee578556d3492f8c2598184a1f87cd9.jpg",
+    "site": "豆果美食"
+  },
+  "蒜香虾仁炒蛋": {
+    "url": "https://m.xiachufang.com/recipe/104241805/",
+    "author": "金龙鱼知食青年",
+    "image": "https://i2.chuimg.com/7006b7283daa42c0b096904f1625edf7_999w_750h.jpg?imageView2/2/w/640/q/80",
+    "site": "下厨房"
+  }
+};
+const jiangxiRecipes = [
+  {
+    name: '江西辣椒炒肉', time: 18, level: '简单', taste: '快手', items: ['猪肉', '青椒'],
+    note: '先煸青椒，再用肉香和蒜香带出辣味，是一盘很适合配米饭的江西小炒。',
+    source: { url: 'https://www.xiachufang.com/recipe/106543074/', author: '飞佑妈美味研究所', photo: '35f644be21354652bd16466fa1cc1cd3_718w_1279h.jpg' },
+    guide: {
+      "yield": "约 2 人份",
+      "prep": "约 8 分钟",
+      "tools": "炒锅",
+      "ingredients": [
+        "猪肉 适量",
+        "青椒 适量",
+        "蒜、姜 各适量",
+        "生粉、醋 少许",
+        "豆豉、老抽、生抽、蚝油、盐 适量"
+      ],
+      "steps": [
+        "辣椒切条，姜和蒜切碎。猪肉切片，用生粉和少许醋抓匀。",
+        "青椒先用小火放干锅里煸，见少量焦斑后盛出。",
+        "锅里热油，爆香姜蒜，下肉片翻炒，用老抽和豆豉上色增香。",
+        "倒回青椒，加盐、生抽和蚝油；炒到肉片熟透、调料均匀后出锅。"
+      ],
+      "tip": "用带一点肥肉的前腿肉，煸出的油更香。"
+    }
+  },
+  {
+    name: '南昌拌粉', time: 20, level: '简单', taste: '快手', items: ['米粉'],
+    note: '米粉煮透后沥水，趁热拌上酱汁，花生米和萝卜干最后放。',
+    source: { url: 'https://m.xiachufang.com/recipe/107156992/', author: '古典美人美食', photo: 'd07a181a3bbf4357b4a7c389f49a5ab0_1179w_1538h.jpg' },
+    guide: {
+      "yield": "约 1 人份",
+      "prep": "约 5 分钟，泡粉另计",
+      "tools": "汤锅、漏勺",
+      "ingredients": [
+        "米粉 1 份",
+        "青红辣椒、蒜末、葱花 适量",
+        "熟花生米、咸菜或萝卜干 适量",
+        "酱油 1 大勺",
+        "生抽 3 勺",
+        "蚝油 1 勺",
+        "辣椒油 1 勺，盐和鸡精 少许"
+      ],
+      "steps": [
+        "水开后煮米粉，能轻松用筷子夹断时捞出。用凉水过两遍，充分沥水。",
+        "青红辣椒末和蒜末放入碗里，浇一勺热油，再拌酱油、生抽、蚝油及少量盐和鸡精。",
+        "把酱汁淋到米粉上，加入咸菜或萝卜干、花生、葱花和辣椒油，拌匀。"
+      ],
+      "tip": "干米粉可提前泡软，煮制时间按粗细和包装说明调整。"
+    }
+  },
+  {
+    name: '江西三杯鸡', time: 30, level: '适中', taste: '家常', items: ['鸡肉'],
+    note: '以油、米酒和酱油调味，煸香后焖熟，再开盖把汁收紧。',
+    source: { url: 'https://m.xiachufang.com/recipe/104673188/', author: '小清_一吨妈', photo: '465a881bbbac4172afe9abc385247bf8_1267w_1266h.jpg' },
+    guide: {
+      "yield": "约 2 至 3 人份",
+      "prep": "约 8 分钟",
+      "tools": "带盖炒锅",
+      "ingredients": [
+        "鸡肉（带骨嫩鸡、鸡翅或鸡腿）适量",
+        "料酒 50 至 100 克",
+        "酱油 适量",
+        "食用油 适量"
+      ],
+      "steps": [
+        "将嫩鸡切成大小均匀的小块。如果用中翅，每个斩成两块。",
+        "锅里加油翻炒鸡块，盖盖，用小火焖约 10 分钟。",
+        "打开盖子把鸡肉析出的水分炒得接近收干，让鸡肉表面略微发黄。",
+        "从锅边淋入料酒，转中火盖盖约 2 分钟，再揭盖用小火把汁收掉。",
+        "最后加酱油调色和咸度。继续小火炒到汁水收紧、鸡肉完全熟透。"
+      ],
+      "tip": "原作者先收掉鸡肉渗出的水，再加料酒，酱油在最后加入。"
+    }
+  },
+  {
+    name: '藜蒿炒腊肉', time: 20, level: '简单', taste: '家常', items: ['藜蒿', '腊肉'],
+    note: '鄱阳湖一带的家常味。藜蒿用嫩茎，大火快炒保留清香和脆度。',
+    source: { url: 'https://k.sina.com.cn/article_7500596031_1bf12033f00100qw5f.html', site: '新浪新闻', photo: 'https://n.sinaimg.cn/sinakd20201109ac/139/w500h439/20201109/641c-kcunqzc2520425.jpg' },
+    guide: {
+      "yield": "约 2 至 3 人份",
+      "prep": "约 10 分钟",
+      "tools": "炒锅",
+      "ingredients": [
+        "藜蒿 250 克",
+        "腊肉 250 克",
+        "鲜红辣椒 100 克（可减量）",
+        "大蒜 100 克（可减量）",
+        "蚝油、米酒、油、盐、味精 少许"
+      ],
+      "steps": [
+        "去掉藜蒿的叶子和老茎，嫩茎洗净切段。红椒切段，大蒜切片。",
+        "腊肉切薄片，咸味重的可用水冲两遍。先单独下锅煸香，盛出。",
+        "重新热油，把蒜片、红椒和藜蒿下锅翻炒，再倒回腊肉转大火。",
+        "拌入蚝油、米酒，尝后酌加盐和味精。合炒均匀便可装盘。"
+      ],
+      "tip": "原作先煸腊肉再合炒。盐留在最后，避免腊肉本身太咸。"
+    }
+  },
+  {
+    name: '南昌瓦罐肉饼汤', time: 45, level: '简单', taste: '清爽', items: ['猪肉末'],
+    note: '家用炖盅版，把肉馅压在碗底隔水蒸，再加水炖出清汤。',
+    source: { url: 'https://m.xiachufang.com/recipe/106102609/', author: '王光光光光', photo: 'd190f6e27d2d4d018d960e7468f5bcaa_3948w_2632h.jpg' },
+    guide: {
+      "yield": "约 2 人份",
+      "prep": "约 12 分钟",
+      "tools": "耐热汤盅、蒸锅",
+      "ingredients": [
+        "猪肉末 230 克",
+        "姜 2 片",
+        "温水 60 克",
+        "玉米淀粉 5 克",
+        "糖 1 克",
+        "肉馅用盐 2 克",
+        "汤用盐、鸡精 适量",
+        "鸡蛋或泡发香菇 可选"
+      ],
+      "steps": [
+        "姜片用温水泡一下，取姜水。猪肉末加盐和糖抓匀，姜水分两次加入，每加一次都沿同一方向拌到吸收。",
+        "加入淀粉拌匀，轻轻摔打肉馅几次到有黏性。分成两份，压在汤盅底。",
+        "沿盅壁加凉白开，按口味放鸡蛋或香菇，再加汤用盐和鸡精，盖好盅盖。",
+        "蒸锅水开上汽后放入汤盅，蒸约 30 分钟到肉饼熟透。"
+      ],
+      "tip": "原配方是加水后一次蒸熟，无需先单独蒸定形。"
+    }
+  }
+];
+for (const { guide, source, ...recipe } of jiangxiRecipes) {
+  recipes.push({ ...recipe, region: '江西' });
+  recipeGuides[recipe.name] = guide;
+  onlineRecipes[recipe.name] = {
+    url: source.url,
+    site: source.site || '下厨房',
+    author: source.author,
+    image: source.photo.startsWith('https:') ? source.photo : 'https://i2.chuimg.com/' + source.photo + '?imageView2/2/w/640/q/80'
+  };
+}
+
+const ingredientAliases = {
+  生米: '大米', 挂面: '面条', 意面: '面条', 意大利面: '面条',
+  番茄: '西红柿', 鸡腿: '鸡肉', 鸡腿肉: '鸡肉', 鸡翅: '鸡肉', 鸡胸肉: '鸡肉',
+  干米粉: '米粉', 江西米粉: '米粉', 米线: '米粉',
+  五花肉: '猪肉', 前腿肉: '猪肉', 瘦肉: '猪肉', 肉末: '猪肉末', 猪肉馅: '猪肉末',
+  线椒: '青椒', 青辣椒: '青椒', 芦蒿: '藜蒿', 蒌蒿: '藜蒿'
+};
+catalog.push(['猪肉','肉类'], ['猪肉末','肉类'], ['鸡肉','肉类'], ['鸡腿','肉类'], ['腊肉','肉类'],
+  ['藜蒿','蔬菜'], ['线椒','蔬菜'], ['米粉','主食'], ['米酒','调味']);
+
+function inventoryMatch(item, ingredients) {
+  if (ingredients.has(item)) return true;
+  return [...ingredients].some(name => ingredientAliases[name] === item);
+}
+
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function persist(){localStorage.setItem(dataKey,JSON.stringify(pantry))}
+function updateDate() {
+  const now = new Date();
+  const timeZone = 'Asia/Shanghai';
+  const fields = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(now).map(({type, value}) => [type, value]));
+  const date = $('#today');
+  date.dateTime = [fields.year, fields.month, fields.day].join('-');
+  date.textContent = new Intl.DateTimeFormat('zh-CN', {
+    timeZone, month: 'long', day: 'numeric', weekday: 'long'
+  }).format(now);
+}
+function renderFilters(){const cats=['全部',...new Set(pantry.map(p=>catalog.find(c=>c[0]===p.name)?.[1]||'其他'))];if(!cats.includes(activeCat))activeCat='全部';$('#filters').innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');$('#filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderPantry()})}
+function renderPantry(){renderFilters();let list=pantry.filter(p=>(activeCat==='全部'||(catalog.find(c=>c[0]===p.name)?.[1]||'其他')===activeCat));$('#ingredients').innerHTML=list.length?list.map(p=>`<article class="ingredient"><div class="food-info"><div class="food-name">${esc(p.name)}</div><div class="food-qty">${esc(p.qty||'适量')}</div></div><button class="remove" title="移除${esc(p.name)}" data-remove="${esc(p.name)}">×</button></article>`).join(''):`<div class="empty">${pantry.length?'没有找到这项食材':'冰箱还没记食材，先加几样常见的吧。'}</div>`;$('#ingredients').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeIngredient(b.dataset.remove));$('#ingredientCount').textContent=`共 ${pantry.length} 种食材`}
+function recipePhoto(name, { eager = false, decorative = false } = {}) {
+  const source = onlineRecipes[name];
+  const alt = decorative ? '' : `${name}的成品照片`;
+  const image = source ? `<img src="${esc(source.image)}" alt="${esc(alt)}"
+    loading="${eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer">` : '';
+  return `<span class="photo-frame">${image}<span class="photo-fallback" ${source ? 'hidden' : ''}>成品照片暂不可用</span></span>`;
+}
+
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.closest('.photo-frame')) return;
+  image.hidden = true;
+  image.nextElementSibling.hidden = false;
+}, true);
+
+const featuredRecipes = [
+  {
+    id: "107357801", name: "嫩蒸鸡蛋羹", author: "StaceyRuan", time: 15, level: '简单', toddler: true, items: ['鸡蛋'],
+    note: "温水蒸出的鸡蛋羹，舀成小勺就能吃。",
+    guide: {
+      yield: "约 1 小碗", prep: "烧开蒸锅的水", tools: "蒸锅、耐热浅碗、滤网",
+      ingredients: ["鸡蛋 1 个","温水 约 100 毫升"],
+      steps: [
+        "打匀鸡蛋，滤掉蛋筋，再加约两倍蛋液体积的温水搅匀。",
+        "把蛋液倒进耐热浅碗，撇去泡沫，再盖上一只耐热小盘。",
+        "水开后放入蒸锅，中小火蒸约 8 至 10 分钟，关火焖 2 分钟。确认中心完全凝固、没有流动的生蛋液。",
+        "舀成小口，放至温热即可。宝宝这份可以用原味。"
+      ],
+      tip: "用浅碗蒸容易受热均匀。蛋液较深时，按凝固情况延长蒸制时间。"
+    }
+  },
+  {
+    id: "104055892", name: "土豆鸡肉软饭", author: "Mia小厨房呀", time: 35, level: '简单', toddler: true, items: ['大米', '鸡肉', '土豆'],
+    note: "把鸡肉和土豆先翻炒，再和米饭一起焖软。",
+    guide: {
+      yield: "约 2 小碗", prep: "鸡肉拌淀粉静置约 10 分钟", tools: "炒锅、电饭煲",
+      ingredients: ["大米 60 克","去皮去骨鸡腿肉 60 克","土豆 80 克","淀粉 1 小撮","食用油 少许","清水 适量"],
+      steps: [
+        "淘洗大米。土豆去皮切小丁，鸡腿肉去筋切碎，拌入少许淀粉。",
+        "锅里放少量油，先炒散鸡肉，再加入土豆丁翻炒一下。",
+        "大米和炒好的食材一起入电饭煲。水比平时煮饭略多，按煮饭键焖透。",
+        "确认鸡肉熟透、土豆能轻松压碎，把饭拌松。较大的土豆丁压碎后盛给孩子。"
+      ],
+      tip: "先盛出宝宝的份量，再另外给大人的饭调味。"
+    }
+  },
+  {
+    id: "105976910", name: "南瓜小米粥", author: "不愿下楼的猫", time: 30, level: '简单', toddler: true, items: ['南瓜', '小米'],
+    note: "南瓜煮软后压进小米粥，有自然的甜味。",
+    guide: {
+      yield: "约 2 小碗", prep: "南瓜去皮去籽", tools: "小锅、汤勺",
+      ingredients: ["南瓜 100 克","小米 30 克","清水 约 360 毫升"],
+      steps: [
+        "把南瓜切成小丁，小米淘洗后沥掉淘米水。",
+        "锅里烧开清水，倒入小米。再次沸腾时转小火，用勺子搅一下锅底。",
+        "加入南瓜丁，小火煮约 20 分钟。中间不时搅动，粥太稠就少量添水。",
+        "小米开花、南瓜可轻松压碎时关火。用勺背压开较大的南瓜丁，放温后盛出。"
+      ],
+      tip: "成熟南瓜味道自然清甜，可以直接用原味。"
+    }
+  },
+  {
+    id: "101830692", name: "肉末蒸豆腐", author: "糯米jlxy", time: 20, level: '简单', toddler: true, items: ['猪肉末', '豆腐'],
+    note: "把炒散的肉末连汁蒸进嫩豆腐，拌软饭吃。",
+    guide: {
+      yield: "约 1 小盘", prep: "肉末抓匀、豆腐切碎", tools: "炒锅、蒸锅、耐热深盘",
+      ingredients: ["嫩豆腐 120 克","猪肉末 40 克","淀粉 少许","清水 2 汤匙","食用油 少许"],
+      steps: [
+        "把肉末用一点淀粉和清水抓匀。嫩豆腐切成碎丁，放进耐热深盘。",
+        "用少量油把肉末炒散，加两汤匙清水煮开，顺手把肉团拨开。",
+        "把肉末和汤汁浇在豆腐上。蒸锅水开后放进豆腐盘，蒸约 10 分钟至肉末完全熟透。",
+        "用勺把偏大的豆腐块压开，搅匀放温。可以舀一点蒸汁拌饭。"
+      ],
+      tip: "肉末铺得薄一些，蒸好后舀起来不会有大团。"
+    }
+  },
+  {
+    id: "107758260", name: "牛肉蔬菜软面", author: "皮卡喵", time: 25, level: '简单', toddler: true, items: ['面条', '牛肉', '胡萝卜', '菠菜', '鸡蛋'],
+    note: "牛肉末、软胡萝卜和菠菜碎，拌进煮软的短面条。",
+    guide: {
+      yield: "约 1 小碗", prep: "胡萝卜和菠菜洗净、切碎", tools: "小锅、炒锅",
+      ingredients: ["细面条 30 克","瘦牛肉末 30 克","胡萝卜 20 克","嫩菠菜叶 15 克","鸡蛋 半个（打散）","淀粉、食用油 各少许"],
+      steps: [
+        "胡萝卜切小丁煮软。菠菜叶焯熟后挤去水分、切碎。",
+        "牛肉末拌少许淀粉。炒锅加少量油，倒入半个打散的鸡蛋并炒碎，再拌入胡萝卜和菠菜。",
+        "放入牛肉末拨散，添少量清水煮至肉末和鸡蛋熟透，留一点汤汁。",
+        "把细面条煮软、剪成短段，与牛肉蔬菜拌匀，放至温热。"
+      ],
+      tip: "煮好后把过长的面条剪短，再确认蔬菜和牛肉都已细碎。"
+    }
+  },
+  {
+    id: "105954861", name: "奶香土豆浓汤", author: "ImEva_", time: 25, level: '简单', toddler: true, items: ['土豆', '牛奶'],
+    note: "煎软的土豆加牛奶打细，煮成顺滑的浓汤。",
+    guide: {
+      yield: "约 2 小碗", prep: "土豆去皮切薄片", tools: "平底锅、搅拌机、小锅",
+      ingredients: ["土豆 150 克","巴氏杀菌纯牛奶 120 毫升","清水 100 毫升","无盐黄油 约 3 克"],
+      steps: [
+        "锅里用少许无盐黄油小火翻炒土豆片，加一两勺水后盖盖焖软。",
+        "用叉子确认土豆可以压碎，略放凉，再放入搅拌机和牛奶打细。",
+        "倒回小锅，分次加水，调到容易用勺舀起的浓度。",
+        "小火搅着煮开，关火放到温热后盛出。"
+      ],
+      tip: "这版省去原菜谱的芝士和胡椒。土豆如果还没软，用小火多焖一会。"
+    }
+  },
+  {
+    id: "106662107", name: "清蒸鳕鱼", author: "喜乐妈辅食记", time: 15, level: '简单', toddler: true, items: ['鳕鱼', '胡萝卜'],
+    note: "用姜和胡萝卜清蒸，出锅把鱼肉细细拨开。",
+    guide: {
+      yield: "约 1 小盘", prep: "冷冻鳕鱼先在冰箱冷藏解冻", tools: "蒸锅、耐热盘、叉子",
+      ingredients: ["去皮鳕鱼柳 60 克","生姜 2 薄片","胡萝卜 2 薄片","清水 少许"],
+      steps: [
+        "把鱼柳摸查一遍，去除鱼刺。胡萝卜切细小丁，姜片铺在盘底。",
+        "摆上鱼柳，撒胡萝卜丁，盘中加约一勺清水。",
+        "水开后上锅，中火蒸约 8 至 10 分钟，直到鱼肉完全不透明、能用叉子轻松分开。厚块可多蒸几分钟。",
+        "取掉姜片，用叉子把鱼肉分成小碎片，再逐口检查细刺。胡萝卜丁压软后和鱼肉一起放温。"
+      ],
+      tip: "即使标着去刺，蒸好后也要重新检查。若胡萝卜仍偏硬，继续加热到可轻松压碎。"
+    }
+  }
+];
+for (const recipe of featuredRecipes) {
+  recipeGuides[recipe.name] = recipe.guide;
+  onlineRecipes[recipe.name] = {
+    site: '下厨房', author: recipe.author, url: 'https://m.xiachufang.com/recipe/' + recipe.id + '/',
+    image: './featured/' + recipe.id + '.jpg'
+  };
+}
+
+function featuredCards(picks) {
+  return picks.map(({ id, name, author }) => `
+    <button type="button" class="featured-card" data-featured="${id}" aria-haspopup="dialog" title="${esc(author)} · 下厨房">
+      ${recipePhoto(name, { decorative: true })}
+      <span class="featured-title">${esc(name)}</span>
+    </button>`).join('');
+}
+
+function bindFeaturedCards(container) {
+  container.querySelectorAll('[data-featured]').forEach(button => {
+    button.onclick = () => showRecipe(featuredRecipes.find(recipe => recipe.id === button.dataset.featured));
+  });
+}
+let previousFeatured = '';
+function renderFeaturedDish() {
+  const picks = [...featuredRecipes];
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [picks[i], picks[j]] = [picks[j], picks[i]];
+  }
+  if (picks.at(-1).id === previousFeatured) [picks[0], picks[picks.length - 1]] = [picks.at(-1), picks[0]];
+  previousFeatured = picks.at(-1).id;
+  $('#featuredDish').innerHTML = featuredCards(picks.slice(0, 6));
+  bindFeaturedCards($('#featuredDish'));
+}
+$('#shuffleFeatured').onclick = renderFeaturedDish;
+$('#featuredMore').onclick = () => {
+  openModal('宝宝餐', `
+    <p class="recipe-view-note">食材煮软、切小，宝宝坐好吃饭时由大人在旁照看。</p>
+    <div class="featured-grid" id="moreFeatured">${featuredCards(featuredRecipes)}</div>`);
+  bindFeaturedCards($('#moreFeatured'));
+  $('.modal').scrollTop = 0;
+  $('#closeModal').focus();
+};
+
+function matchRecipe(recipe, have) {
+  const missing = recipe.items.filter(item => !inventoryMatch(item, have));
+  const got = recipe.items.length - missing.length;
+  const matchGroup = missing.length === 0 ? 0 : got > 0 ? 1 : 2;
+  return { ...recipe, missing, got, matchGroup };
+}
+
+function renderRecipes() {
+  const have = new Set(pantry.map(p => p.name));
+  const filter = $('#recipeFilter').value;
+  const matches = recipes.filter(recipe =>
+    filter === 'all' || (filter === 'jiangxi' ? recipe.region === '江西' : recipe.taste === filter))
+    .map(recipe => matchRecipe(recipe, have)).sort((a, b) => a.matchGroup - b.matchGroup ||
+      (a.matchGroup === 1 ? a.missing.length - b.missing.length : 0) ||
+      Number(b.region === '江西') - Number(a.region === '江西') ||
+      b.got - a.got);
+
+  $('#recipeCaption').textContent = pantry.length
+    ? `按 ${pantry.length} 种食材匹配，同等条件优先江西菜` : '先看看江西菜，添加食材后自动匹配';
+  $('#recipes').innerHTML = matches.map(recipe => {
+    const match = recipe.got ? `<span class="match">已有 ${recipe.got}/${recipe.items.length} 样</span>` : '';
+    const shortage = recipe.missing.length ? `还差 ${recipe.missing.map(esc).join('、')}` : '主料齐全';
+    return `<button type="button" class="recipe" data-recipe="${esc(recipe.name)}" aria-haspopup="dialog">
+      <span class="recipe-art">${recipePhoto(recipe.name, { decorative: true })}${match}</span>
+      <span class="recipe-body">
+        <span class="recipe-name">${esc(recipe.name)}</span>
+        <span class="recipe-meta">${recipe.time} 分钟 · ${esc(recipe.taste)}${recipe.region ? ' · 江西菜' : ''}</span>
+        <span class="recipe-foot ${recipe.missing.length ? '' : 'ready'}">${shortage}</span>
+      </span></button>`;
+  }).join('');
+  $('#recipes').querySelectorAll('.recipe').forEach(button => {
+    button.onclick = () => showRecipe(recipes.find(recipe => recipe.name === button.dataset.recipe));
+  });
+}
+
+const toolButtons = [...$('#toolDock').querySelectorAll('[data-tool]')];
+const homeButton = $('#dockHome');
+const toolPanels = [...$('#toolPages').querySelectorAll('.tool-panel, .home-detail')];
+let activeTool;
+let homeDetail;
+function updatePageInteractivity() {
+  const modalOpen = $('#modal').classList.contains('show');
+  $('#homePage').inert = Boolean(activeTool) || modalOpen;
+  $('#toolPages').inert = modalOpen;
+  $('#toolDock').inert = modalOpen;
+}
+
+function showToolPage(id, focusTarget) {
+  const previous = activeTool;
+  let homeTrigger;
+  if (homeDetail && id !== 'homeDetail') {
+    const { section, anchor, trigger } = homeDetail;
+    anchor.replaceWith(section);
+    homeTrigger = trigger;
+    homeDetail = undefined;
+  }
+  activeTool = id;
+  homeButton.setAttribute('aria-pressed', !activeTool);
+  for (const button of toolButtons) {
+    const selected = button.dataset.tool === activeTool;
+    button.setAttribute('aria-pressed', selected);
+  }
+  for (const panel of toolPanels) panel.hidden = panel.id !== activeTool;
+  const pages = $('#toolPages');
+  pages.hidden = !activeTool;
+  document.body.classList.toggle('tool-page-open', Boolean(activeTool));
+  updatePageInteractivity();
+  if (activeTool) {
+    if (activeTool === 'dietGuide') renderBabyWeek();
+    if (activeTool !== previous) pages.scrollTop = 0;
+    const heading = $('#' + activeTool).querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  } else {
+    const trigger = focusTarget || homeTrigger || toolButtons.find(button => button.dataset.tool === previous);
+    trigger?.focus({ preventScroll: true });
+  }
+}
+
+homeButton.onclick = () => {
+  showToolPage(undefined, homeButton);
+  window.scrollTo(0, 0);
+};
+for (const button of toolButtons) button.onclick = () => showToolPage(button.dataset.tool);
+for (const trigger of document.querySelectorAll('[data-home-section]')) {
+  trigger.onclick = () => {
+    const section = $('#' + trigger.dataset.homeSection);
+    const anchor = document.createComment('首页区块位置');
+    section.before(anchor);
+    $('#homeDetail').append(section);
+    homeDetail = { section, anchor, trigger };
+    showToolPage('homeDetail');
+  };
+}
+
+// A day describes a soft-cooked grain and vegetable at breakfast, two
+// cooked meals (grain, protein, two vegetables), and two soft fruits.
+const babyWeekDays = [
+  { breakfast: ['原味燕麦片', '菠菜'], lunch: ['大米', '鳕鱼柳', '西兰花', '胡萝卜'], dinner: ['细挂面', '瘦猪肉末', '番茄', '小白菜'], fruit: ['熟软香蕉', '去皮蒸软的梨'] },
+  { breakfast: ['小米', '南瓜'], lunch: ['大米', '三文鱼柳', '青花菜', '冬瓜'], dinner: ['细挂面', '去皮鸡腿肉', '香菇', '油麦菜'], fruit: ['去皮蒸软的苹果', '熟软芒果'] },
+  { breakfast: ['糙米', '胡萝卜'], lunch: ['小米', '鳕鱼柳', '西葫芦', '青菜'], dinner: ['薄面片', '瘦牛肉末', '番茄', '白菜'], fruit: ['压碎的熟软猕猴桃', '熟软香蕉'] },
+  { breakfast: ['玉米面', '菠菜'], lunch: ['大米', '三文鱼柳', '花椰菜', '南瓜'], dinner: ['细挂面', '瘦猪里脊', '茄子', '小白菜'], fruit: ['蒸软去皮的桃', '去皮蒸软的苹果'] },
+  { breakfast: ['原味燕麦片', '南瓜'], lunch: ['大米', '去皮鸡腿肉', '胡萝卜', '西兰花'], dinner: ['细挂面', '瘦猪里脊', '番茄', '青菜'], fruit: ['去皮蒸软的梨', '熟软香蕉'] },
+  { breakfast: ['玉米面', '小白菜'], lunch: ['小米', '瘦牛肉末', '番茄', '香菇'], dinner: ['大米', '去皮鸡腿肉', '南瓜', '冬瓜'], fruit: ['熟软芒果', '去皮蒸软的苹果'] },
+  { breakfast: ['小米', '菠菜'], lunch: ['大米', '去皮鸡胸肉', '花椰菜', '西葫芦'], dinner: ['薄面片', '瘦猪肉末', '茄子', '白菜'], fruit: ['软熟木瓜', '去皮蒸软的梨'] },
+  { breakfast: ['糙米', '胡萝卜'], lunch: ['大米', '瘦猪里脊', '小白菜', '南瓜'], dinner: ['细挂面', '瘦牛肉末', '番茄', '西兰花'], fruit: ['去皮蒸软的苹果', '掰细去籽的软橙瓣'] },
+  { breakfast: ['原味燕麦片', '油麦菜'], lunch: ['细挂面', '瘦牛肉末', '胡萝卜', '番茄'], dinner: ['大米', '去皮鸭胸肉', '冬瓜', '小白菜'], fruit: ['熟软香蕉', '蒸软去皮的桃'] },
+  { breakfast: ['玉米面', '南瓜'], lunch: ['大米', '去皮鸭胸肉', '香菇', '青菜'], dinner: ['薄面片', '瘦猪里脊', '西葫芦', '花椰菜'], fruit: ['软熟木瓜', '掰细去籽的软橙瓣'] },
+  { breakfast: ['小米', '西兰花'], lunch: ['大米', '瘦猪肉末', '茄子', '白菜'], dinner: ['细挂面', '去皮鸡胸肉', '南瓜', '菠菜'], fruit: ['压碎的熟软猕猴桃', '熟软香蕉'] },
+  { breakfast: ['糙米', '南瓜'], lunch: ['大米', '去皮鸡腿肉', '冬瓜', '小白菜'], dinner: ['细挂面', '瘦牛肉末', '番茄', '菠菜'], fruit: ['去皮蒸软的梨', '熟软芒果'] },
+  { breakfast: ['原味燕麦片', '胡萝卜'], lunch: ['细挂面', '瘦猪里脊', '西葫芦', '油麦菜'], dinner: ['大米', '去皮鸡腿肉', '花椰菜', '番茄'], fruit: ['掰细去籽的软橙瓣', '软熟木瓜'] },
+  { breakfast: ['玉米面', '菠菜'], lunch: ['大米', '瘦牛肉末', '西兰花', '南瓜'], dinner: ['薄面片', '瘦猪肉末', '白菜', '胡萝卜'], fruit: ['蒸软去皮的桃', '去皮蒸软的苹果'] }
+];
+const babyWeekKey = 'xiaojia-baby-week-v1';
+const babyWeekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+let renderedBabyWeek;
+
+function babyDateInChina(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(now);
+  const date = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+  return new Date(Date.UTC(date.year, date.month - 1, date.day));
+}
+
+function babyDayHasFish(index) {
+  return babyWeekDays[index].lunch[1].includes('鱼');
+}
+
+function shuffledBabyDays(indices) {
+  const picks = [...indices];
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [picks[i], picks[j]] = [picks[j], picks[i]];
+  }
+  return picks;
+}
+
+function makeBabyWeek(previous = []) {
+  const all = babyWeekDays.map((_, index) => index);
+  const fish = shuffledBabyDays(all.filter(babyDayHasFish));
+  const other = shuffledBabyDays(all.filter(index => !babyDayHasFish(index)));
+  const choices = [...fish.slice(0, 2), ...other.slice(0, 5)];
+  if (choices.every(index => previous.includes(index))) choices[6] = other[5];
+  return shuffledBabyDays(choices);
+}
+
+function babyWeekCard(index, weekday, date, active) {
+  const { breakfast, lunch, dinner, fruit } = babyWeekDays[index];
+  const [grain, greens] = breakfast;
+  const meal = ([staple, meat, first, second], grainGrams, meatGrams, tofu = '') => (
+    `软煮${staple} ${grainGrams} 克，${meat} ${meatGrams} 克，${first} 40 克、${second} 35 克${tofu}。`
+  );
+  const meals = [
+    ['早餐', `${grain} 15 克和大米 10 克煮软粥，配 ${greens} 25 克与蒸熟鸡蛋 50 克。`],
+    ['上午加餐', `原味灭菌奶 200 毫升，${fruit[0]} 60 克。`],
+    ['午餐', meal(lunch, 45, 35)],
+    ['下午加餐', `原味灭菌奶 200 毫升，${fruit[1]} 65 克。`],
+    ['晚餐', meal(dinner, 40, 25, '，另配嫩豆腐 35 克')]
+  ];
+  const cookingNote = babyDayHasFish(index)
+    ? '午餐鱼柳清蒸至熟透，拨成小碎片并检查细刺。其他肉去筋切碎，蔬菜煮到能用叉子压散。'
+    : '肉去筋、切细后蒸或煮熟。菜梗切小，蔬菜煮到能用叉子压散。';
+  return `<details class="tool-block baby-day"${active ? ' open' : ''}>
+    <summary>${weekday} <span>${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日 · ${esc(lunch[1])}</span></summary>
+    <dl class="baby-meals">${meals.map(([mealName, line]) => `<div><dt>${mealName}</dt><dd>${esc(line)}</dd></div>`).join('')}</dl>
+    <p class="tool-note">${cookingNote} 每顿正餐可配约 5 克烹调油。</p>
+  </details>`;
+}
+
+function renderBabyWeek(refresh = false) {
+  const today = babyDateInChina();
+  const dayOffset = (today.getUTCDay() + 6) % 7;
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - dayOffset);
+  const key = start.toISOString().slice(0, 10);
+  if (!refresh && renderedBabyWeek === key) return;
+
+  const saved = JSON.parse(localStorage.getItem(babyWeekKey) || 'null');
+  const valid = Array.isArray(saved?.days) && saved.days.length === 7 &&
+    new Set(saved.days).size === 7 && saved.days.every(index => Number.isInteger(index) && babyWeekDays[index]);
+  const indices = !refresh && valid && saved.week === key ? saved.days : makeBabyWeek(valid ? saved.days : []);
+  localStorage.setItem(babyWeekKey, JSON.stringify({ week: key, days: indices }));
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  const format = date => `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+  $('#babyWeekRange').textContent = format(start) + ' 至 ' + format(end) + (refresh ? ' · 已刷新' : '');
+  $('#babyWeekMenu').innerHTML = indices.map((index, offset) => {
+    const date = new Date(start);
+    date.setUTCDate(date.getUTCDate() + offset);
+    return babyWeekCard(index, babyWeekdays[offset], date, offset === dayOffset);
+  }).join('');
+  renderedBabyWeek = key;
+}
+
+$('#refreshBabyWeek').onclick = () => renderBabyWeek(true);
+
+const randomRecipeProfiles = {
+  '番茄炒蛋': { taste: '酸甜', diet: 'veg' },
+  '青椒土豆丝': { taste: '清淡', diet: 'plant' },
+  '香煎鸡胸肉': { taste: '咸鲜', diet: 'meat' },
+  '家常麻婆豆腐': { taste: '香辣', diet: 'plant' },
+  '土豆胡萝卜炖鸡': { taste: '咸鲜', diet: 'meat' },
+  '青椒炒鸡丁': { taste: '咸鲜', diet: 'meat' },
+  '胡萝卜煎蛋饼': { taste: '咸鲜', diet: 'veg' },
+  '土豆浓汤': { taste: '清淡', diet: 'veg' },
+  '西红柿豆腐汤': { taste: '清淡', diet: 'plant' },
+  '土豆鸡肉焖饭': { taste: '咸鲜', diet: 'meat' },
+  '番茄虾仁意面': { taste: '酸甜', diet: 'meat' },
+  '香菇青菜面': { taste: '咸鲜', diet: 'plant' },
+  '蒜香虾仁炒蛋': { taste: '香辣', diet: 'meat' },
+  '江西辣椒炒肉': { taste: '香辣', diet: 'meat' },
+  '南昌拌粉': { taste: '香辣', diet: 'plant' },
+  '江西三杯鸡': { taste: '咸鲜', diet: 'meat' },
+  '藜蒿炒腊肉': { taste: '香辣', diet: 'meat' },
+  '南昌瓦罐肉饼汤': { taste: '清淡', diet: 'meat' },
+  '嫩蒸鸡蛋羹': { taste: '清淡', diet: 'veg' },
+  '土豆鸡肉软饭': { taste: '清淡', diet: 'meat' },
+  '南瓜小米粥': { taste: '清淡', diet: 'plant' },
+  '肉末蒸豆腐': { taste: '清淡', diet: 'meat' },
+  '牛肉蔬菜软面': { taste: '清淡', diet: 'meat' },
+  '奶香土豆浓汤': { taste: '清淡', diet: 'veg' },
+  '清蒸鳕鱼': { taste: '清淡', diet: 'meat' }
+};
+
+const vegetarianAdjustments = {
+  '青椒土豆丝': line => line.replaceAll('、鸡精', '').replaceAll('鸡精、', ''),
+  '香菇青菜面': line => line.replaceAll('蚝油', '香菇素蚝油').replaceAll('面条', '无蛋面条'),
+  '南昌拌粉': line => line.replaceAll('蚝油', '香菇素蚝油').replaceAll('和鸡精', ''),
+  '土豆浓汤': line => line.replaceAll('帕玛森芝士', '无动物凝乳酶的硬质芝士')
+};
+
+function randomRecipeGuide(recipe) {
+  const guide = recipeGuides[recipe.name];
+  const adjust = vegetarianAdjustments[recipe.name];
+  if (!adjust) return guide;
+  return {
+    ...guide,
+    ingredients: guide.ingredients.map(adjust),
+    steps: guide.steps.map(adjust),
+    tip: adjust(guide.tip)
+  };
+}
+
+let previousRandomMenu = new Set();
+function chooseRandomMenu(matched, count, preferJiangxi) {
+  const remaining = [...matched];
+  const menu = [];
+  while (remaining.length && menu.length < count) {
+    const group = Math.min(...remaining.map(recipe => recipe.matchGroup));
+    let choices = remaining.filter(recipe => recipe.matchGroup === group);
+    if (group === 1) {
+      const fewestMissing = Math.min(...choices.map(recipe => recipe.missing.length));
+      choices = choices.filter(recipe => recipe.missing.length === fewestMissing);
+    }
+    const freshChoices = choices.filter(recipe => !previousRandomMenu.has(recipe.name));
+    if (freshChoices.length) choices = freshChoices;
+    const draw = preferJiangxi ? choices.concat(choices.filter(recipe => recipe.region === '江西')) : choices;
+    const selected = draw[Math.floor(Math.random() * draw.length)];
+    menu.push(selected);
+    remaining.splice(remaining.indexOf(selected), 1);
+  }
+  return menu;
+}
+
+function renderRandomRecipe() {
+  const scope = $('#randomScope').value;
+  const servings = Number($('#randomServings').value);
+  const taste = $('#randomTaste').value;
+  const diet = $('#randomDiet').value;
+  const have = new Set(pantry.map(item => item.name));
+  const pool = scope === 'toddler' ? featuredRecipes : recipes.filter(recipe => scope !== 'jiangxi' || recipe.region === '江西');
+  const result = $('#randomRecipeResult');
+  const status = $('#randomRecipeStatus');
+  const matched = pool.filter(recipe => {
+    const profile = randomRecipeProfiles[recipe.name];
+    return (!taste || taste === profile.taste) &&
+      (!diet || diet === profile.diet || (diet === 'veg' && profile.diet === 'plant'));
+  }).map(recipe => matchRecipe(recipe, have));
+  const pantryOnly = $('#pantryOnly').checked;
+  const eligible = pantryOnly ? matched.filter(recipe => recipe.matchGroup === 0) : matched;
+  if (!eligible.length) {
+    const message = matched.length
+      ? '符合口味和荤素条件的菜里，暂时没有主料齐全的。可以取消「只推荐主料齐全的菜」。'
+      : '没有同时符合所选菜系、口味和荤素的菜谱。可以换一个条件再试。';
+    result.innerHTML = `<p class="tool-block">${message}</p>`;
+    status.textContent = message;
+    return;
+  }
+  const menu = chooseRandomMenu(eligible, servings, scope === 'home');
+  previousRandomMenu = new Set(menu.map(recipe => recipe.name));
+  const heading = `${servings} 人菜单 · ${menu.length} 道菜`;
+  result.innerHTML = `
+    <div class="random-menu${menu.length > 1 ? ' multiple' : ''}">
+      <div class="random-menu-summary">
+        <h3>${heading}</h3>
+        ${menu.length < servings ? `<p class="tool-note">当前条件下只找到 ${menu.length} 道菜。</p>` : ''}
+      </div>
+      ${menu.map((recipe, index) => randomMenuCard(recipe, index, menu.length === 1)).join('')}
+    </div>`;
+  result.querySelectorAll('[data-random-original]').forEach(button => {
+    button.onclick = () => {
+      const recipe = menu[Number(button.dataset.randomOriginal)];
+      showRecipe(recipe, { vegetarian: Boolean(vegetarianAdjustments[recipe.name]) });
+    };
+  });
+  status.textContent = heading + '。' + menu.map(recipe => recipe.name).join('、');
+  $('#randomRecipeButton').textContent = '换一组菜';
+}
+
+function randomMenuCard(recipe, index, expanded) {
+  const profile = randomRecipeProfiles[recipe.name];
+  const guide = randomRecipeGuide(recipe);
+  const dietName = { meat: '荤菜', veg: '蛋奶素', plant: '纯素' }[profile.diet];
+  const name = recipe.name + (vegetarianAdjustments[recipe.name] ? '（素版）' : '');
+  const shortage = recipe.missing.length ? '还差 ' + recipe.missing.map(esc).join('、') : '主料齐全';
+  return `
+    <article class="tool-block" data-random-recipe="${esc(recipe.name)}">
+      <div class="random-preview">
+        ${recipePhoto(recipe.name, { eager: index === 0 })}
+        <div>
+          <h3>${esc(name)}</h3>
+          <p class="tool-note">约 ${recipe.time} 分钟 · ${profile.taste} · ${dietName}${recipe.toddler ? ' · 宝宝菜' : recipe.region ? ' · 江西菜' : ''}</p>
+          <p>${esc(guide.summary || recipe.note)}</p>
+          <p class="recipe-foot ${recipe.missing.length ? '' : 'ready'}">${shortage}</p>
+          ${onlineRecipes[recipe.name] ? `<button type="button" class="text-button" data-random-original="${index}" aria-haspopup="dialog">查看原菜谱</button>` : ''}
+        </div>
+      </div>
+      <details class="random-steps"${expanded ? ' open' : ''}>
+        <summary>用料和详细做法</summary>
+        <h4 class="detail-h">用料</h4>
+        ${profile.diet === 'plant' ? '<p class="tool-note">使用植物油和无动物成分的调味料。</p>' : ''}
+        <ul class="diet-notes">${guide.ingredients.map(ingredient => `<li>${esc(ingredient)}</li>`).join('')}</ul>
+        <h4 class="detail-h">做法</h4>
+        <p class="tool-note">${esc(guide.prep)} · ${esc(guide.tools)}</p>
+        <ol class="cook-steps">${guide.steps.map(step => `<li class="cook-step">${esc(step)}</li>`).join('')}</ol>
+        <p class="cook-tip">${esc(guide.tip)}</p>
+      </details>
+    </article>`;
+}
+
+$('#randomRecipeForm').onsubmit = event => {
+  event.preventDefault();
+  renderRandomRecipe();
+};
+$('#randomRecipeForm').onchange = () => {
+  $('#randomRecipeResult').replaceChildren();
+  $('#randomRecipeStatus').textContent = '';
+  $('#randomRecipeButton').textContent = '随机生成菜谱';
+};
+
+// USDA FoodData Central SR Legacy, energy (nutrient 1008) in kcal per 100 g.
+const calorieFoods = [
+  [168932, '白米饭（熟）', 130, '米饭 白饭 熟米饭 米饭熟'],
+  [168931, '短粒大米（生）', 358, '生米 生白米 粳米 大米生 生大米'],
+  [169756, '长粒大米（生）', 365, '生米 生白米 籼米 大米生 生大米'],
+  [169742, '米粉（干）', 364, '干米粉 米线 江西米粉'],
+  [168914, '米粉（煮熟）', 108, '熟米粉 米线 江西米粉'],
+  [169731, '鸡蛋面（干）', 384, '面条 挂面 干面条 干挂面'],
+  [168919, '鸡蛋面（加盐煮熟）', 138, '面条 熟面条 熟挂面 煮面'],
+  [168927, '意大利面（干）', 371, '意面 干意面'],
+  [168928, '意大利面（无盐煮熟）', 158, '意面 熟意面'],
+  [169702, '小米（干）', 378, '生小米'],
+  [168871, '小米（水煮熟）', 119, '煮小米 熟小米'],
+  [173904, '燕麦片（干）', 379, '燕麦 干燕麦'],
+  [173905, '燕麦片（清水煮）', 71, '燕麦 燕麦粥'],
+  [171287, '全鸡蛋（生）', 143, '鸡蛋 生鸡蛋'],
+  [173424, '全鸡蛋（水煮）', 155, '鸡蛋 熟鸡蛋 水煮蛋 煮鸡蛋'],
+  [171077, '鸡胸肉（生，去皮去骨）', 120, '鸡肉 生鸡胸肉'],
+  [171477, '鸡胸肉（烤熟，去皮）', 165, '鸡肉 熟鸡胸肉'],
+  [173627, '鸡腿肉（生，去皮）', 121, '鸡肉 鸡腿 生鸡腿'],
+  [172388, '鸡腿肉（烤熟，去皮）', 179, '鸡肉 鸡腿 熟鸡腿'],
+  [168249, '猪里脊（生，纯瘦肉）', 109, '猪肉 瘦肉 瘦猪肉 里脊肉'],
+  [167812, '猪五花肉（生）', 518, '猪肉 五花肉'],
+  [167902, '猪肉末（生）', 263, '猪肉 肉末 猪肉馅'],
+  [174030, '牛肉末（生，10% 脂肪）', 176, '牛肉 牛肉糜 牛肉馅'],
+  [174210, '虾仁（生）', 71, '鲜虾 虾'],
+  [171955, '大西洋鳕鱼（生）', 82, '鳕鱼'],
+  [175167, '大西洋三文鱼（养殖，生）', 208, '三文鱼 鲑鱼'],
+  [172449, '嫩豆腐', 61, '软豆腐 水豆腐'],
+  [172476, '普通豆腐', 76, '豆腐'],
+  [172217, '全脂纯牛奶', 61, '牛奶 纯牛奶 全脂奶'],
+  [173432, '脱脂牛奶', 35, '牛奶 脱脂奶'],
+  [171284, '原味全脂酸奶', 61, '酸奶 原味酸奶'],
+  [170457, '西红柿（生）', 18, '番茄'],
+  [170026, '土豆（生，带皮）', 77, '马铃薯 洋芋 生土豆'],
+  [170438, '土豆（水煮后去皮）', 87, '马铃薯 洋芋 熟土豆 煮土豆'],
+  [170393, '胡萝卜（生）', 41, '红萝卜'],
+  [170427, '青椒（生，非辣椒）', 20, '甜椒 柿子椒'],
+  [170000, '洋葱（生）', 40, '圆葱'],
+  [168462, '菠菜（生）', 23, '菠菜叶'],
+  [169979, '大白菜（生）', 16, '白菜 黄芽菜'],
+  [170390, '小白菜（生）', 13, '上海青 油菜 青菜'],
+  [169249, '绿叶生菜（生）', 15, '生菜 菜叶'],
+  [170379, '西兰花（生）', 34, '西蓝花 绿花菜'],
+  [168409, '黄瓜（生，带皮）', 15, '青瓜'],
+  [169228, '茄子（生）', 25, '紫茄子'],
+  [169242, '香菇（鲜）', 34, '鲜香菇'],
+  [169382, '金针菇（鲜）', 37, '鲜金针菇'],
+  [169999, '甜玉米粒（水煮）', 96, '玉米 玉米粒 熟玉米 水煮玉米'],
+  [168448, '南瓜（生）', 26, '老南瓜'],
+  [168482, '红薯（生）', 86, '番薯 地瓜 甘薯'],
+  [169308, '芋头（生）', 112, '芋艿'],
+  [171688, '苹果（生，带皮）', 52, '鲜苹果'],
+  [173944, '香蕉（鲜）', 89, '鲜香蕉'],
+  [169118, '梨（鲜）', 57, '鲜梨'],
+  [169097, '橙子（鲜）', 47, '甜橙 鲜橙'],
+  [167762, '草莓（鲜）', 32, '鲜草莓'],
+  [167765, '西瓜（鲜）', 30, '鲜西瓜'],
+  [174683, '葡萄（鲜）', 69, '鲜葡萄 提子'],
+  [171413, '橄榄油', 884, '食用油'],
+  [171411, '大豆油', 884, '豆油 食用油'],
+  [172336, '菜籽油（低芥酸）', 884, '菜油 食用油'],
+  [171016, '芝麻油', 884, '香油 麻油 食用油'],
+  [173430, '无盐黄油', 717, '黄油']
+];
+
+function normalizeFoodSearch(value) {
+  return value.normalize('NFKC').replace(/[\s\p{P}]+/gu, '').toLowerCase();
+}
+
+function findCalorieFoods(query) {
+  const term = normalizeFoodSearch(query);
+  if (!term) return [];
+  return calorieFoods.filter(([, name, , aliases]) =>
+    normalizeFoodSearch(name).includes(term) || aliases.split(' ').some(alias => normalizeFoodSearch(alias).includes(term))
+  );
+}
+
+const calorieNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+const nutrientNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+const foodNutrientFields = [
+  ['蛋白质', '克', 50], ['总碳水化合物', '克'], ['脂肪', '克'], ['饱和脂肪', '克'], ['胆固醇', '毫克'],
+  ['膳食纤维', '克', 28], ['总糖', '克'], ['钠', '毫克'], ['钙', '毫克', 1300], ['铁', '毫克', 18],
+  ['镁', '毫克', 420], ['磷', '毫克', 1250], ['钾', '毫克', 4700], ['锌', '毫克', 11], ['硒', '微克', 55],
+  ['维生素 A（RAE）', '微克', 900], ['维生素 C', '毫克', 90], ['维生素 D', '微克', 20],
+  ['维生素 E（α-生育酚）', '毫克', 15], ['维生素 K（K1）', '微克', 120], ['叶酸（总量）', '微克'], ['维生素 B12', '微克', 2.4]
+];
+
+const giStudy = 'https://doi.org/10.2337/dc08-1239';
+const giDatabase = 'https://glycemicindex.com/gi-search/';
+const foodGlycemicValues = {
+  168932: [[73, '水煮白米饭，多项测定均值', giStudy]],
+  168914: [[61, '干米粉煮熟样品', giDatabase], [40, '鲜米粉煮熟样品', giDatabase]],
+  168928: [[49, '白意面煮 12 分钟的样品', giDatabase]],
+  173905: [[55, '压片燕麦煮粥，多项测定均值', giStudy]],
+  170438: [[78, '水煮土豆，多项测定均值', giStudy]],
+  169999: [[52, '甜玉米，多项测定均值', giStudy]],
+  171688: [[36, '鲜苹果，多项测定均值', giStudy]],
+  173944: [[51, '鲜香蕉，多项测定均值', giStudy]],
+  169097: [[43, '鲜橙，多项测定均值', giStudy]],
+  172217: [[39, '全脂牛奶，多项测定均值', giStudy]]
+};
+
+const foodAllergenGroups = {
+  鸡蛋: [169731, 168919, 171287, 173424],
+  小麦: [169731, 168919, 168927, 168928],
+  牛奶: [172217, 173432, 171284, 173430],
+  鱼类: [171955, 175167],
+  甲壳类海鲜: [174210],
+  大豆: [172449, 172476],
+  芝麻: [171016]
+};
+const rawAnimalFoods = [171287, 171077, 173627, 168249, 167812, 167902, 174030, 174210, 171955, 175167];
+const foodSafetyCdc = 'https://www.cdc.gov/food-safety/about/';
+const foodAllergyFda = 'https://www.fda.gov/food/buy-store-serve-safe-food/food-allergies-what-you-need-know';
+const foodChokingNhs = 'https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/preparing-food-safely/';
+const lactoseNiddk = 'https://www.niddk.nih.gov/health-information/digestive-diseases/lactose-intolerance/eating-diet-nutrition';
+const celiacNiddk = 'https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition';
+const kidneysNiddk = 'https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease';
+
+function showFoodGi(id) {
+  const examples = foodGlycemicValues[id];
+  if (!examples) return '<p class="tool-note">暂未收录与该食物形态相符的 GI。肉、鱼、蛋和纯油的可消化碳水很少，通常无需按 GI 评价。</p>';
+  return `
+    <ul class="diet-notes">${examples.map(([value, description, url]) =>
+      `<li><strong>${value} · ${value <= 55 ? '低 GI' : value < 70 ? '中 GI' : '高 GI'}</strong>，${esc(description)}。 <a class="nutrition-link" href="${url}" target="_blank" rel="noopener noreferrer">测定来源</a></li>`
+    ).join('')}</ul>
+    <p class="tool-note">以葡萄糖为 100。品种和烹调会影响 GI；控糖时也要看实际吃下的碳水量和整餐搭配。</p>`;
+}
+
+function foodCautions(id, potassium) {
+  const tips = [];
+  const allergens = Object.entries(foodAllergenGroups).filter(([, ids]) => ids.includes(id)).map(([name]) => name);
+  if (allergens.length) {
+    tips.push([`过敏提示：已知对${allergens.join('、')}过敏者，应避食含相应过敏原的食物。加工品以配料表和过敏原标签为准。`, foodAllergyFda]);
+  }
+  if (foodAllergenGroups.小麦.includes(id)) tips.push(['乳糜泻人群：普通小麦面条含麸质，需避食。', celiacNiddk]);
+  if ([172217, 173432, 171284].includes(id)) {
+    tips.push(['乳糖不耐受者：耐受量因人而异，可按个人耐受选择无乳糖奶或少量酸奶。', lactoseNiddk]);
+    tips.push(['幼儿、孕期及免疫力较低者：选用巴氏杀菌奶及其制品。', foodSafetyCdc]);
+  }
+  if (rawAnimalFoods.includes(id)) {
+    tips.push(['幼儿、孕期、老年人及免疫力较低者：肉、蛋和海鲜要充分煮熟，避免生吃。', foodSafetyCdc]);
+  }
+  if (id === 174683) tips.push(['幼儿吃葡萄：沿长轴切成细小的四瓣，坐着吃，大人在旁照看。', foodChokingNhs]);
+  if (id === 171688 || id === 170393) {
+    tips.push(['幼儿食用：硬的苹果或胡萝卜可蒸软、切小，坐着吃并由大人照看。', foodChokingNhs]);
+  }
+  if (id === 171955 || id === 175167) tips.push(['给幼儿食用：煮熟后拨成小块，逐口检查、去掉鱼刺。', foodChokingNhs]);
+  if (potassium >= 200) {
+    tips.push(['已被医护建议限钾的人群：按实际食用量核对上表的钾，具体限量遵循医护建议。', kidneysNiddk]);
+  }
+  return tips.length ? `<ul class="diet-notes">${tips.map(([tip, url]) =>
+    `<li>${esc(tip)} <a class="nutrition-link" href="${url}" target="_blank" rel="noopener noreferrer">依据</a></li>`
+  ).join('')}</ul>` : '<p class="tool-note">暂未整理该条目的特定人群提示。有食物过敏或医嘱限食时，请按配料和医嘱选择。</p>';
+}
+
+function foodNutrientTable(id, weight) {
+  const fields = foodNutritionDetails[id];
+  const showPortion = weight !== 100;
+  const format = (value, unit) => {
+    if (value == null) return '未收录';
+    const amount = value > 0 && value < 0.01 ? '小于 0.01' : nutrientNumber.format(value);
+    return amount + ' ' + unit;
+  };
+  const rows = foodNutrientFields.map(([name, unit], index) => {
+    const value = fields[index];
+    return `<tr><th scope="row">${name}</th><td>${format(value, unit)}</td>${
+      showPortion ? `<td>${format(value == null ? null : value * weight / 100, unit)}</td>` : ''
+    }</tr>`;
+  });
+  return `<table class="diet-table nutrition-table">
+    <thead><tr><th scope="col">营养成分</th><th scope="col">每 100 克</th>${showPortion ? '<th scope="col">本次份量</th>' : ''}</tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>`;
+}
+
+function foodNutritionHighlights(fields) {
+  return foodNutrientFields
+    .map(([name, unit, reference], index) => ({ name, ratio: reference && fields[index] / reference }))
+    .filter(item => item.ratio >= 0.2)
+    .sort((a, b) => b.ratio - a.ratio)
+    .slice(0, 4)
+    .map(item => item.name)
+    .join('、');
+}
+
+const mealFoods = new Map();
+
+function renderMeal() {
+  const entries = [...mealFoods.values()];
+  let total = 0;
+  $('#mealItems').innerHTML = entries.map(({ id, name, weight, kcalPer100 }) => {
+    const energy = weight / 100 * kcalPer100;
+    total += energy;
+    return `<li>
+      <div><strong>${esc(name)}</strong><div class="tool-note">${calorieNumber.format(weight)} 克 · ${calorieNumber.format(energy)} 千卡</div></div>
+      <button class="text-button" type="button" data-remove-meal="${id}" aria-label="移除${esc(name)}">移除</button>
+    </li>`;
+  }).join('');
+  $('#mealTotal').textContent = calorieNumber.format(total) + ' 千卡';
+  $('#mealHint').hidden = entries.length > 0;
+  $('#clearMeal').hidden = entries.length === 0;
+}
+
+function renderCalories() {
+  const input = $('#calorieFood');
+  const weight = $('#calorieWeight').valueAsNumber;
+  const results = $('#calorieResults');
+  if (!normalizeFoodSearch(input.value)) {
+    results.textContent = '请输入要查的食物名称。';
+    return;
+  }
+  if (!Number.isFinite(weight) || weight < 0.1) {
+    results.textContent = '请输入有效的可食重量。';
+    return;
+  }
+  const matches = findCalorieFoods(input.value);
+  if (!matches.length) {
+    results.textContent = '内置数据中没有这项食物，试试它的常用名称或主要食材。';
+    return;
+  }
+  const amount = calorieNumber.format(weight);
+  results.innerHTML = `<section class="tool-block" aria-labelledby="calorieMatches"><h3 id="calorieMatches">查询结果</h3><ul class="food-matches">${matches.map(([id, name, kcalPer100]) => {
+    const kcal = weight / 100 * kcalPer100;
+    const fields = foodNutritionDetails[id];
+    const highlights = foodNutritionHighlights(fields);
+    return `<li>
+      <div class="food-result-top"><div>
+        <a href="https://fdc.nal.usda.gov/food-details/${id}/nutrients" target="_blank" rel="noopener noreferrer">${esc(name)}</a>
+        <strong>${amount} 克约 ${calorieNumber.format(kcal)} 千卡 · ${calorieNumber.format(Math.round(kcal * 4.184))} 千焦</strong>
+        <span class="tool-note">每 100 克 ${kcalPer100} 千卡${highlights ? ' · 营养亮点 ' + highlights : ''}</span>
+      </div>
+        <button class="secondary" type="button" data-add-meal="${id}" aria-label="加入${esc(name)}到本餐">加入本餐</button>
+      </div>
+      <details class="nutrition-notes food-nutrition-details"${matches.length === 1 ? ' open' : ''}>
+        <summary>营养成分、GI 和人群提示</summary>
+        <h4 class="detail-h">GI（血糖生成指数）</h4>
+        ${showFoodGi(id)}
+        <h4 class="detail-h">营养含量</h4>
+        ${foodNutrientTable(id, weight)}
+        <h4 class="detail-h">人群与食用提示</h4>
+        ${foodCautions(id, fields[12] * weight / 100)}
+      </details>
+    </li>`;
+  }).join('')}</ul><p class="tool-note">数值按数据库参考食物和可食重量估算。实际用油、调料、品种和烹调可能改变结果。</p>
+    <p class="tool-note">营养亮点按每 100 克达到 FDA 通用每日参考值 20% 的项目筛选，最多显示四项。 <a class="nutrition-link" href="https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels" target="_blank" rel="noopener noreferrer">参考值依据</a></p></section>`;
+  results.querySelectorAll('[data-add-meal]').forEach(button => {
+    button.onclick = () => {
+      const id = Number(button.dataset.addMeal);
+      const [, name, kcalPer100] = matches.find(item => item[0] === id);
+      const totalWeight = (mealFoods.get(id)?.weight || 0) + weight;
+      mealFoods.set(id, { id, name, kcalPer100, weight: totalWeight });
+      renderMeal();
+      toast('已加入本餐');
+    };
+  });
+}
+
+$('#calorieForm').onsubmit = event => {
+  event.preventDefault();
+  renderCalories();
+};
+
+$('#calorieExamples').onclick = event => {
+  const food = event.target.closest('[data-food]')?.dataset.food;
+  if (!food) return;
+  $('#calorieFood').value = food;
+  renderCalories();
+};
+$('#mealItems').onclick = event => {
+  const button = event.target.closest('[data-remove-meal]');
+  if (!button) return;
+  mealFoods.delete(Number(button.dataset.removeMeal));
+  renderMeal();
+  $('#mealHeading').focus();
+};
+$('#clearMeal').onclick = () => {
+  mealFoods.clear();
+  renderMeal();
+  $('#mealHeading').focus();
+};
+
+function renderAll(){renderPantry();renderRecipes();renderWishes()}function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+let modalTrigger;
+function openModal(title, html) {
+  if (!$('#modal').classList.contains('show')) modalTrigger = document.activeElement;
+  $('#modalTitle').textContent = title;
+  $('#modalContent').innerHTML = html;
+  $('#modal').classList.add('show');
+  updatePageInteractivity();
+  $('#closeModal').focus();
+}
+function closeModal() {
+  if (!$('#modal').classList.contains('show')) return;
+  $('#modal').classList.remove('show');
+  $('#recipeOriginalFrame')?.replaceChildren();
+  updatePageInteractivity();
+  if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
+  modalTrigger = undefined;
+}
+async function addIngredient(name, qty) {
+  name = name.trim();
+  qty = qty?.trim() || '适量';
+  if (!name || name.length > 40 || qty.length > 32) { toast('请检查食材名称和数量'); return false; }
+  if (pantry.some(item => item.name === name)) { toast('这项食材已经记录过了'); return false; }
+  activeCat = '全部';
+  if (await changeList('addIngredient', { name, qty })) {
+    toast(`记下了：${name}`);
+    return true;
+  }
+  return false;
+}
+
+async function removeIngredient(name) {
+  if (await changeList('removeIngredient', { name })) {
+    if ($('#manageDone')) closeModal();
+    toast('已从库存移除');
+  }
+}
+function recipeNutritionTable(recipeName, vegetarian) {
+  const data = recipeNutritionAmounts[recipeName];
+  if (!data) return '<p class="tool-note">这道菜暂时没有可计算的用料数据。</p>';
+  const [portions, ingredients, estimate] = data;
+  const totals = [0, 0, 0, 0];
+  const ingredientItems = ingredients.map(([key, grams, alternative]) => {
+    const [id, name, ...values] = recipeNutritionFoods[vegetarian && alternative ? alternative : key];
+    values.forEach((value, index) => { totals[index] += value * grams / 100; });
+    const label = vegetarian && alternative ? '素蚝油（按酱油类调味估算）' : name;
+    return `<li><a class="nutrition-link" href="https://fdc.nal.usda.gov/food-details/${id}/nutrients" target="_blank" rel="noopener noreferrer">${esc(label)}</a> ${calorieNumber.format(grams)} 克</li>`;
+  }).join('');
+  const metrics = [
+    ['能量', '千卡'], ['蛋白质', '克'], ['碳水化合物', '克'], ['脂肪', '克']
+  ];
+  return `
+    <h3 class="detail-h">营养成分估算</h3>
+    <p class="tool-note">按参考配方的可食用量计算，整道菜约分 ${portions} 份。</p>
+    <table class="diet-table nutrition-table">
+      <thead><tr><th scope="col">营养成分</th><th scope="col">整道菜</th><th scope="col">每份</th></tr></thead>
+      <tbody>${metrics.map(([name, unit], i) => {
+        const format = value => calorieNumber.format(i === 0 ? Math.round(value) : value) + ' ' + unit;
+        return `<tr><th scope="row">${name}</th><td>${format(totals[i])}</td><td>${format(totals[i] / portions)}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+    <details class="nutrition-notes">
+      <summary>查看估算采用的食材和克重</summary>
+      ${estimate ? `<p class="tool-note">${esc(estimate)}</p>` : ''}
+      <ul class="diet-notes">${ingredientItems}</ul>
+    </details>
+    <p class="tool-note">克重不详的食材按常用量估算。实际用油、配料增减和烹调都会影响成品的营养含量。</p>
+    <a class="tool-source" href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener noreferrer">成分数据 · USDA FoodData Central SR Legacy</a>`;
+}
+
+function showRecipe(recipe, { vegetarian = false } = {}) {
+  const have = new Set(pantry.map(item => item.name));
+  const mainItems = recipe.items || [];
+  const missing = mainItems.filter(item => !inventoryMatch(item, have));
+  const guide = vegetarian ? randomRecipeGuide(recipe) : recipeGuides[recipe.name];
+  const source = onlineRecipes[recipe.name];
+  const credit = source ? `<figcaption class="recipe-source">
+    <span>菜谱参考 · ${esc(source.site)}${source.author ? ' · ' + esc(source.author) : ''}</span>
+    <button type="button" class="text-button" id="copyRecipeSource">复制原菜谱链接</button>
+    <input id="recipeSourceUrl" aria-label="原菜谱链接" type="text" readonly hidden>
+  </figcaption>` : '';
+  const ingredients = guide.ingredients.map(line => {
+    const item = mainItems.find(name => line.startsWith(name));
+    const status = item ? (inventoryMatch(item, have) ? '已有' : '缺少') : '';
+    return `<div class="ingredient-line"><span>${esc(line)}</span><span>${status}</span></div>`;
+  }).join('');
+  let readiness = '';
+  if (mainItems.length) {
+    readiness = missing.length
+      ? `<div class="missing-box">还缺主要食材：${missing.map(esc).join('、')}</div>`
+      : '<div class="ready-box">主要食材已齐全</div>';
+  }
+
+  openModal(recipe.name, `
+    <div class="recipe-views" role="group" aria-label="菜谱阅读方式">
+      <button type="button" class="chip" id="readLocalRecipe" aria-controls="recipeLocal" aria-pressed="false">${recipe.toddler ? '宝宝做法' : '离线做法'}</button>
+      ${source ? '<button type="button" class="chip" id="readOriginalRecipe" aria-controls="recipeOriginal" aria-pressed="false">查看原文</button>' : ''}
+      <button type="button" class="chip" id="readRecipeNutrition" aria-controls="recipeNutrition" aria-pressed="false">营养表</button>
+    </div>
+    <section id="recipeNutrition" hidden>${recipeNutritionTable(recipe.name, vegetarian)}</section>
+    ${source ? `
+      <div class="recipe-original" id="recipeOriginal" hidden>
+        <p class="recipe-view-note">${esc(source.site)}原网页。${recipe.toddler ? '宝宝用量和口感调整见「宝宝做法」。' : ''}如遇验证或空白，可切换到${recipe.toddler ? '宝宝做法' : '离线做法'}。</p>
+        <div id="recipeOriginalFrame"></div>
+      </div>` : ''}
+    <div id="recipeLocal">
+    ${recipe.toddler ? '<p class="recipe-view-note">按 2 岁半孩子的口感调整，煮软、切小，少放调味料。</p>' : ''}
+    <figure class="recipe-detail-photo">${recipePhoto(recipe.name, { eager: true })}${credit}</figure>
+    <p>${esc(guide.summary || recipe.note)}</p>
+    <div class="detail-meta"><span>烹饪约 ${recipe.time} 分钟</span><span>${esc(guide.yield)}</span><span>${esc(recipe.level)}</span>${recipe.region ? '<span>江西菜</span>' : ''}</div>
+    <h3 class="detail-h">用料</h3>
+    <div class="ingredients-list">${ingredients}</div>
+    <h3 class="detail-h">开做前</h3>
+    <div class="prep-box">
+      <div><b>备菜</b><span>${esc(guide.prep)}</span></div>
+      <div><b>工具</b><span>${esc(guide.tools)}</span></div>
+    </div>${readiness}
+    <h3 class="detail-h">做法步骤</h3>
+    <ol class="cook-steps">${guide.steps.map(step => `<li class="cook-step">${esc(step)}</li>`).join('')}</ol>
+    <div class="cook-tip"><b>小贴士</b><span>${esc(guide.tip)}</span></div>
+    </div>
+    <div class="modal-actions"><button class="primary" id="doneCook">返回</button></div>`);
+  $('.modal').scrollTop = 0;
+  $('#closeModal').focus();
+  $('#doneCook').onclick = closeModal;
+  const views = [...$('#modalContent').querySelectorAll('.recipe-views button')];
+  function showRecipeView(view) {
+    for (const button of views) {
+      const panel = button.getAttribute('aria-controls');
+      const active = panel === view;
+      $('#' + panel).hidden = !active;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active);
+    }
+    if (view === 'recipeOriginal') {
+      const frameSlot = $('#recipeOriginalFrame');
+      if (!frameSlot.firstElementChild) {
+        const frame = document.createElement('iframe');
+        frame.title = recipe.name + ' · ' + source.site + '原网页';
+        frame.referrerPolicy = 'no-referrer';
+        frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
+        frame.src = source.url;
+        frameSlot.append(frame);
+      }
+    }
+  }
+  for (const button of views) {
+    button.onclick = () => {
+      const view = button.getAttribute('aria-controls');
+      if (view === 'recipeOriginal' && !navigator.onLine) { toast('联网后可以查看原网页'); return; }
+      showRecipeView(view);
+    };
+  }
+  showRecipeView('recipeLocal');
+  if (source) {
+    $('#copyRecipeSource').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(source.url);
+        toast('原菜谱链接已复制');
+      } catch {
+        const field = $('#recipeSourceUrl');
+        if (!field) return;
+        field.hidden = false;
+        field.value = source.url;
+        field.focus();
+        field.select();
+      }
+    };
+  }
+}
+const wishesKey = 'xiaojia-wishes-v1';
+const tokenKey = 'xiaojia-household-v1';
+const cacheKey = 'xiaojia-household-cache-v1';
+let localPantry = pantry;
+let localWishes = JSON.parse(localStorage.getItem(wishesKey) || '[]');
+let wishes = localWishes;
+let roomToken = localStorage.getItem(tokenKey) || '';
+let roomRevision = 0;
+let lastRoom;
+let refreshing = false;
+
+function pendingKey(token) { return 'xiaojia-pending-v1:' + token; }
+function readPending(token) { return JSON.parse(localStorage.getItem(pendingKey(token)) || '[]'); }
+function writePending(token, changes) {
+  if (changes.length) localStorage.setItem(pendingKey(token), JSON.stringify(changes));
+  else localStorage.removeItem(pendingKey(token));
+}
+function newId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function renderWishes() {
+  $('#wishList').innerHTML = wishes.map(wish => `<li class="wish-entry">
+    <span>${esc(wish.name)}</span>
+    <button class="remove" data-wish="${esc(wish.id)}" aria-label="移除${esc(wish.name)}">×</button>
+  </li>`).join('');
+  $('#wishList').querySelectorAll('[data-wish]').forEach(button => {
+    button.onclick = async () => {
+      if (await changeList('removeWish', { id: button.dataset.wish })) toast('已移除点菜');
+    };
+  });
+}
+
+async function api(path, { token, data } = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  const apiOrigin = document.querySelector('meta[name="pantry-api-origin"]')?.content || location.origin;
+  let response;
+  try {
+    response = await fetch(new URL('/api/' + path, apiOrigin), {
+      method: data === undefined ? 'GET' : 'POST',
+      headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: data === undefined ? undefined : JSON.stringify(data),
+      signal: controller.signal
+    });
+  } catch {
+    throw new Error(location.protocol === 'https:'
+      ? '连不上云端共享服务，请检查网络'
+      : '连不上共享服务，请检查 Wi-Fi 和运行应用的电脑');
+  } finally {
+    clearTimeout(timer);
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !Object.keys(result).length) {
+    throw Object.assign(new Error(result.error || '当前地址未启动共享服务'), { status: response.status });
+  }
+  return result;
+}
+
+function updateShareStatus(ready) {
+  const pending = roomToken ? readPending(roomToken).length : 0;
+  let status = '';
+  if (roomToken) status = ready ? '与家人同步' : '未连接共享服务';
+  if (pending) status += ' · ' + pending + ' 项待同步';
+  const locationLabel = roomToken ? '家庭共享库存' : '库存保存在当前浏览器';
+  if ($('#shareState').textContent !== status) $('#shareState').textContent = status;
+  if ($('#pantryStatus').textContent !== locationLabel) $('#pantryStatus').textContent = locationLabel;
+  $('#shareButton').textContent = roomToken ? '共享设置' : '共享库存';
+}
+
+function showRoom(room) {
+  if (room.revision <= roomRevision) return;
+  roomRevision = room.revision;
+  lastRoom = room;
+  localStorage.setItem(cacheKey, JSON.stringify({ token: roomToken, room }));
+  projectRoom();
+}
+
+function projectRoom() {
+  if (!lastRoom || !roomToken) return;
+  pantry = lastRoom.pantry;
+  wishes = lastRoom.wishes;
+  for (const { action, item } of readPending(roomToken)) {
+    if (action === 'addIngredient' && !pantry.some(entry => entry.name === item.name)) pantry = [item, ...pantry];
+    if (action === 'removeIngredient') pantry = pantry.filter(entry => entry.name !== item.name);
+    if (action === 'addWish' && !wishes.some(entry => entry.id === item.id)) wishes = [item, ...wishes];
+    if (action === 'removeWish') wishes = wishes.filter(entry => entry.id !== item.id);
+  }
+  renderAll();
+}
+
+function enterRoom(token, room) {
+  roomToken = token;
+  roomRevision = 0;
+  localStorage.setItem(tokenKey, token);
+  history.replaceState(null, '', location.pathname + location.search + '#join=' + token);
+  showRoom(room);
+  updateShareStatus(true);
+}
+
+function leaveRoom() {
+  roomToken = '';
+  roomRevision = 0;
+  lastRoom = undefined;
+  localStorage.removeItem(tokenKey);
+  localStorage.removeItem(cacheKey);
+  if (location.hash.startsWith('#join=')) history.replaceState(null, '', location.pathname + location.search);
+  pantry = localPantry;
+  wishes = localWishes;
+  renderAll();
+  updateShareStatus(false);
+  closeModal();
+}
+
+async function refreshRoom() {
+  if (!roomToken || refreshing) return;
+  const token = roomToken;
+  refreshing = true;
+  try {
+    const { room } = await api('household', { token });
+    if (token !== roomToken) return;
+    showRoom(room);
+    for (let next = readPending(token)[0]; next && token === roomToken; next = readPending(token)[0]) {
+      try {
+        const saved = await api('household', { token, data: next });
+        if (token !== roomToken) return;
+        writePending(token, readPending(token).filter(change => change.id !== next.id));
+        if (saved.room.revision > roomRevision) showRoom(saved.room);
+        else projectRoom();
+      } catch (error) {
+        if (token !== roomToken) return;
+        if (![400, 409, 413, 415].includes(error.status)) throw error;
+        writePending(token, readPending(token).filter(change => change.id !== next.id));
+        projectRoom();
+        toast('有一项未能同步：' + error.message);
+      }
+    }
+    updateShareStatus(true);
+  } catch {
+    if (token === roomToken) updateShareStatus(false);
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function changeList(action, item) {
+  if (roomToken) {
+    if (!lastRoom) { toast('请先联网载入一次共享清单'); return false; }
+    const id = newId();
+    if (action === 'addWish') item = { ...item, id };
+    writePending(roomToken, [...readPending(roomToken), { id, action, item }]);
+    projectRoom();
+    updateShareStatus(false);
+    void refreshRoom();
+    return true;
+  }
+
+  if (action === 'addIngredient') localPantry = [item, ...localPantry];
+  if (action === 'removeIngredient') localPantry = localPantry.filter(entry => entry.name !== item.name);
+  if (action === 'addWish') localWishes = [{ id: Date.now().toString(36) + Math.random().toString(36).slice(2), name: item.name }, ...localWishes];
+  if (action === 'removeWish') localWishes = localWishes.filter(entry => entry.id !== item.id);
+  pantry = localPantry;
+  wishes = localWishes;
+  if (action.endsWith('Ingredient')) persist();
+  else localStorage.setItem(wishesKey, JSON.stringify(localWishes));
+  renderAll();
+  return true;
+}
+
+function inviteToken(value) {
+  const text = value.trim();
+  if (/^[\w-]{32}$/.test(text)) return text;
+  try {
+    return new URL(text).hash.match(/^#join=([\w-]{32})$/)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
+function shareDialog() {
+  const feedback = '<div id="shareFeedback" class="share-feedback" role="status"></div>';
+  if (roomToken) {
+    const sharingInstruction = location.protocol === 'https:'
+      ? '把邀请链接发给家人。打开后就能一起更新食材和点菜清单。'
+      : '把邀请链接发给与这台电脑连接同一 Wi-Fi 的家人。持有链接的人可以更新两份清单。';
+    openModal('共享库存', `<p class="share-message">${sharingInstruction}</p>
+      <div class="share-form"><label for="inviteLink">家庭邀请链接</label>
+        <input id="inviteLink" type="text" readonly autocomplete="off"></div>${feedback}
+      <div class="modal-actions"><button class="secondary" id="leaveShare">退出共享</button>
+        <button class="primary" id="copyInvite" disabled>复制邀请链接</button></div>`);
+    const token = roomToken;
+    const invite = $('#inviteLink');
+    const copy = $('#copyInvite');
+    api('config').then(({ networkUrl }) => {
+      if (!invite.isConnected || token !== roomToken) return;
+      const baseUrl = location.protocol === 'https:' ? new URL('./', location.href).href : networkUrl ||
+        (!['127.0.0.1', 'localhost'].includes(location.hostname) ? location.origin : '');
+      invite.value = baseUrl ? baseUrl.replace(/\/?$/, '/') + '#join=' + token : token;
+      if (!baseUrl) $('#shareFeedback').textContent = '未找到局域网地址，已显示可粘贴的加入码。';
+      copy.disabled = false;
+    }).catch(error => { if (invite.isConnected) $('#shareFeedback').textContent = error.message; });
+    copy.onclick = async () => {
+      try {
+        if (!navigator.clipboard) throw new Error();
+        await navigator.clipboard.writeText(invite.value);
+        toast('邀请链接已复制');
+      } catch {
+        invite.focus();
+        invite.select();
+        invite.setSelectionRange(0, invite.value.length);
+        if (document.execCommand('copy')) toast('邀请链接已复制');
+        else $('#shareFeedback').textContent = '请长按复制已选中的邀请链接。';
+      }
+    };
+    $('#leaveShare').onclick = leaveRoom;
+    return;
+  }
+
+  openModal('共享库存', `<p class="share-message">用当前库存和「我想吃」创建家庭清单，或用家人发来的邀请加入。</p>
+    <button class="primary" id="createShare">创建共享</button>
+    <form class="share-form" id="joinShare"><label for="inviteInput">已有邀请</label>
+      <input id="inviteInput" placeholder="粘贴邀请链接或加入码" autocomplete="off" required>
+      <button class="secondary" type="submit">加入共享</button></form>${feedback}`);
+  const create = $('#createShare');
+  const join = $('#joinShare');
+  async function connect(request) {
+    if (create.disabled) return;
+    create.disabled = true;
+    join.querySelector('button').disabled = true;
+    const message = $('#shareFeedback');
+    message.textContent = '';
+    try {
+      const { token, room } = await request();
+      enterRoom(token, room);
+      if (message.isConnected && $('#modal').classList.contains('show')) shareDialog();
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      create.disabled = false;
+      join.querySelector('button').disabled = false;
+    }
+  }
+  create.onclick = () => connect(() => api('households', { data: { pantry: localPantry, wishes: localWishes } }));
+  join.onsubmit = event => {
+    event.preventDefault();
+    const token = inviteToken($('#inviteInput').value);
+    if (!token) { $('#shareFeedback').textContent = '请粘贴完整的邀请链接或加入码。'; return; }
+    void connect(async () => ({ ...await api('household', { token }), token }));
+  };
+}
+
+$('#shareButton').onclick = shareDialog;
+$('#wishForm').onsubmit = async event => {
+  event.preventDefault();
+  const field = $('#wishName');
+  const name = field.value.trim();
+  if (!name) return;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    if (await changeList('addWish', { name })) {
+      if (field.value.trim() === name) field.value = '';
+      toast('已添加想吃的菜');
+    }
+  } finally { button.disabled = false; }
+};
+$('#ingredientOptions').innerHTML = catalog.map(([name]) => `<option value="${esc(name)}"></option>`).join('');
+$('#ingredientForm').onsubmit = async event => {
+  event.preventDefault();
+  const field = $('#ingredientName');
+  const name = field.value;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    if (await addIngredient(name) && field.value === name) field.value = '';
+  } finally { button.disabled = false; }
+};
+$('#clearBtn').onclick = () => {
+  if (!pantry.length) return toast('库存已经是空的');
+  openModal('管理库存', `<p>移除过期或已经吃完的食材。</p><div class="quick-row">
+    ${pantry.map(item => `<button class="quick" data-manage="${esc(item.name)}">× ${esc(item.name)}</button>`).join('')}
+    </div><div class="modal-actions"><button class="secondary" id="manageDone">完成</button></div>`);
+  $('#modalContent').querySelectorAll('[data-manage]').forEach(button => button.onclick = () => removeIngredient(button.dataset.manage));
+  $('#manageDone').onclick = closeModal;
+};
+$('#closeModal').onclick = closeModal;
+$('#modal').onclick = event => { if (event.target === $('#modal')) closeModal(); };
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if ($('#modal').classList.contains('show')) closeModal();
+  else if (activeTool) showToolPage(undefined);
+});
+for (const name of ['gesturestart', 'gesturechange']) {
+  document.addEventListener(name, event => event.preventDefault(), { passive: false });
+}
+$('#recipeFilter').onchange = renderRecipes;
+async function startSharing() {
+  const cache = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+  if (cache?.token === roomToken && roomToken) showRoom(cache.room);
+  updateShareStatus(false);
+  const tokenFromLink = location.hash.match(/^#join=([\w-]{32})$/)?.[1];
+  if (tokenFromLink && tokenFromLink !== roomToken) {
+    try {
+      const { room } = await api('household', { token: tokenFromLink });
+      enterRoom(tokenFromLink, room);
+      toast('已加入家庭共享');
+    } catch (error) { toast(error.message); }
+  }
+  void refreshRoom();
+  setInterval(() => { if (!document.hidden) void refreshRoom(); }, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshRoom(); });
+  window.addEventListener('online', refreshRoom);
+  window.addEventListener('storage', event => {
+    if (roomToken && event.key === pendingKey(roomToken)) { projectRoom(); void refreshRoom(); }
+  });
+}
+
+async function prepareOffline() {
+  const status = $('#offlineStatus');
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+    status.textContent = '从云端 HTTPS 页面打开后可准备离线使用';
+    return;
+  }
+  try {
+    const registration = await navigator.serviceWorker.register('./offline.js');
+    const worker = registration.active || registration.installing || registration.waiting;
+    if (!worker) throw new Error('离线程序未启动');
+    if (worker.state !== 'activated') {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => finish(new Error('离线准备超时')), 12000);
+        function finish(error) {
+          clearTimeout(timer);
+          worker.removeEventListener('statechange', onStateChange);
+          if (error) reject(error);
+          else resolve();
+        }
+        function onStateChange() {
+          if (worker.state === 'activated') finish();
+          if (worker.state === 'redundant') finish(new Error('离线程序未启用'));
+        }
+        worker.addEventListener('statechange', onStateChange);
+        onStateChange();
+      });
+    }
+    if (navigator.onLine) {
+      worker.postMessage({ type: 'CACHE_PHOTOS', urls: Object.values(onlineRecipes).map(recipe => recipe.image) });
+    }
+    status.textContent = '已准备离线使用';
+  } catch {
+    status.textContent = '离线准备未完成，下次联网打开会重试';
+  }
+}
+updateDate();
+renderFeaturedDish();
+renderAll();
+void startSharing();
+void prepareOffline();
+</script></body></html>
