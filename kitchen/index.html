@@ -56,6 +56,7 @@ button { cursor: pointer; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wish-toolbar input, .share-form input { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--white); font-size: 1rem; }
 .wish-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wish-list:empty { display: none; }
 .wish-entry { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding-left: 10px; overflow-wrap: anywhere; }
 .wish-entry button { min-width: 36px; }
 .share-state { margin: 5px 0 0 50px; color: var(--muted); font-size: .875rem; }
@@ -98,8 +99,6 @@ button { cursor: pointer; }
 .inventory-heading h2 { flex: none; }
 .inventory-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 9px; }
 .text-button { flex-shrink: 0; padding: 7px 0; border: 0; background: none; color: var(--green); font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
-.mobile-summary-link { display: none; }
-.home-detail #wishes { padding-bottom: 16px; }
 .pantry-card { padding: 16px 0 0; border-top: 1px solid var(--green); }
 .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
 .search { min-width: 0; flex: 1; }
@@ -283,58 +282,24 @@ body.tool-page-open { overflow: hidden; }
 @media (max-width: 560px) {
   .brand { transform: scale(1.16); }
   .hero-date { padding: 3px 5px; font-size: .78125rem; }
-  .shell { padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) calc(var(--dock-height) + 8px) max(12px, env(safe-area-inset-left)); }
-  .shell .topbar { padding-block: 4px 6px; }
-  .shell .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0 7px; }
-  .shell .hero-copy { padding: 3px 9px; border-radius: 11px; }
-  .shell .hero-copy::before { width: 7rem; height: 7rem; top: -4rem; right: -1.2rem; }
-  .shell .hero h1 { margin: 0; font-size: 1.22rem; line-height: 1.12; }
-  .shell .hero-copy p { display: none; }
-  .shell .hero-figure { padding: 3px 7px 6px; }
-  .shell .featured-head { gap: 5px; margin-bottom: 3px; }
-  .shell .featured-head h2 { font-size: .9375rem; }
-  .shell .featured-actions { gap: 3px; }
-  .shell .featured-actions .text-button { font-size: .75rem; padding-block: 5px; }
-  .shell .featured-refresh { width: 30px; height: 30px; }
-  .shell .featured-grid { gap: 4px 6px; }
-  .shell .featured-card .photo-frame { height: clamp(30px, calc(8dvh - 9px), 52px); aspect-ratio: auto; }
-  .shell .featured-title { padding-top: 2px; font-size: .75rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell .layout { row-gap: 7px; }
-  .shell .section-head { align-items: center; margin-bottom: 3px; }
-  .shell .section-head h2 { font-size: 1.1rem; }
-  .shell #wishes, .shell #pantry { padding: 3px 6px; border-radius: 12px; }
-  .shell .wish-toolbar { gap: 5px; }
-  .shell .wish-emblem img { width: 30px; height: 30px; }
-  .shell .wish-toolbar input, .shell #ingredientForm input { min-height: 38px; padding-block: 5px; }
-  .shell .toolbar .primary, .shell .wish-toolbar .primary { min-height: 38px; padding: 4px 8px; font-size: .875rem; }
-  .shell .inventory-actions { gap: 8px; }
-  .shell .pantry-card { padding-top: 5px; }
-  .shell #ingredientForm { margin-bottom: 0; }
-  .shell .mobile-summary-link { display: inline-block; }
-  .shell .mobile-summary-link, .shell #shareButton { padding-block: 4px; font-size: .75rem; }
-  .shell .share-state, .shell #wishList, .shell #clearBtn, .shell #filters, .shell #ingredients,
-  .shell #pantry .subline, .shell #offlineStatus { display: none; }
-  .shell .recipe-toolbar { margin: 6px 0 14px; }
-  .shell .recipe-toolbar h2 { font-size: clamp(1.25rem, 5.3vw, 1.5rem); }
-  .featured-grid { gap: 8px; }
-  .recipe-grid, .ingredient-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recipe-grid { gap: 19px 12px; }
+  .shell { padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) calc(var(--dock-height) + 16px) max(12px, env(safe-area-inset-left)); }
+  .hero { grid-template-columns: minmax(0, 1fr); margin: 14px 0 18px; }
+  .hero-copy { gap: 8px; padding: 14px 12px; border-radius: 16px; }
+  .hero h1 { font-size: clamp(1.35rem, 5.6vw, 1.85rem); }
+  .hero-copy p { font-size: .875rem; }
+  .hero-figure { padding: 10px; }
+  .featured-grid { gap: 10px 8px; }
+  .layout { row-gap: 18px; }
+  .section-head { align-items: center; }
+  .section-head h2 { font-size: clamp(1.25rem, 5.3vw, 1.5rem); }
+  .wish-toolbar input { min-height: 42px; }
+  .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 12px; }
   .random-preview { grid-template-columns: minmax(0, 1fr); }
   .random-preview .photo-frame { aspect-ratio: 16 / 9; }
   .random-menu.multiple .random-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
   .random-menu.multiple .random-preview .photo-frame { aspect-ratio: 1; }
   .modal-backdrop { align-items: end; padding: 0; }
   .modal { width: 100%; max-height: 90vh; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); }
-}
-@media (max-width: 560px) and (max-height: 590px) {
-  .shell { padding-bottom: calc(var(--dock-height) + 4px); }
-  .shell .topbar { padding-block: 3px 4px; }
-  .shell .layout { row-gap: 6px; }
-}
-@media (max-width: 560px) and (max-height: 520px) {
-  .shell .hero { margin-block: 4px 5px; }
-  .shell .layout { row-gap: 5px; }
-  .shell .featured-card .photo-frame { height: clamp(25px, calc(5dvh + 1px), 27px); }
 }
 </style></head>
 <body><div class="shell" id="homePage">
@@ -370,7 +335,6 @@ body.tool-page-open { overflow: hidden; }
         <h2 class="wish-emblem" id="wishesHeading"><img src="./icons/hungry-bun.png" alt="" width="40" height="40"><span class="visually-hidden">我想吃</span></h2>
         <input id="wishName" maxlength="40" required placeholder="今天想吃什么？" aria-label="想吃的菜名">
         <button type="submit" class="primary">添加菜名</button>
-        <button type="button" class="text-button mobile-summary-link" data-home-section="wishes" aria-label="查看想吃清单">清单</button>
       </form>
       <p class="share-state" id="shareState"></p>
       <ul class="wish-list" id="wishList" aria-label="想吃的菜"></ul>
@@ -381,7 +345,6 @@ body.tool-page-open { overflow: hidden; }
         <div class="inventory-actions">
           <button class="text-button" id="shareButton">共享库存</button>
           <button class="text-button" id="clearBtn">管理库存</button>
-          <button type="button" class="text-button mobile-summary-link" data-home-section="pantry">全部食材</button>
         </div>
       </div>
       <div class="pantry-card">
@@ -408,7 +371,6 @@ body.tool-page-open { overflow: hidden; }
 </div>
 <div class="tool-pages" id="toolPages" hidden>
 <div class="tool-page-inner">
-  <div class="home-detail" id="homeDetail" hidden></div>
   <section class="tool-panel" id="randomRecipes" aria-labelledby="randomHeading" hidden>
     <h2 id="randomHeading" tabindex="-1">帮我随机生成菜谱</h2>
     <p class="tool-note">按人数配一桌菜，优先用家里已有的食材。</p>
@@ -1262,9 +1224,8 @@ function renderRecipes() {
 
 const toolButtons = [...$('#toolDock').querySelectorAll('[data-tool]')];
 const homeButton = $('#dockHome');
-const toolPanels = [...$('#toolPages').querySelectorAll('.tool-panel, .home-detail')];
+const toolPanels = [...$('#toolPages').querySelectorAll('.tool-panel')];
 let activeTool;
-let homeDetail;
 function updatePageInteractivity() {
   const modalOpen = $('#modal').classList.contains('show');
   $('#homePage').inert = Boolean(activeTool) || modalOpen;
@@ -1274,13 +1235,6 @@ function updatePageInteractivity() {
 
 function showToolPage(id, focusTarget) {
   const previous = activeTool;
-  let homeTrigger;
-  if (homeDetail && id !== 'homeDetail') {
-    const { section, anchor, trigger } = homeDetail;
-    anchor.replaceWith(section);
-    homeTrigger = trigger;
-    homeDetail = undefined;
-  }
   activeTool = id;
   homeButton.setAttribute('aria-pressed', !activeTool);
   for (const button of toolButtons) {
@@ -1299,7 +1253,7 @@ function showToolPage(id, focusTarget) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   } else {
-    const trigger = focusTarget || homeTrigger || toolButtons.find(button => button.dataset.tool === previous);
+    const trigger = focusTarget || toolButtons.find(button => button.dataset.tool === previous);
     trigger?.focus({ preventScroll: true });
   }
 }
@@ -1309,16 +1263,6 @@ homeButton.onclick = () => {
   window.scrollTo(0, 0);
 };
 for (const button of toolButtons) button.onclick = () => showToolPage(button.dataset.tool);
-for (const trigger of document.querySelectorAll('[data-home-section]')) {
-  trigger.onclick = () => {
-    const section = $('#' + trigger.dataset.homeSection);
-    const anchor = document.createComment('首页区块位置');
-    section.before(anchor);
-    $('#homeDetail').append(section);
-    homeDetail = { section, anchor, trigger };
-    showToolPage('homeDetail');
-  };
-}
 
 // A day describes a soft-cooked grain and vegetable at breakfast, two
 // cooked meals (grain, protein, two vegetables), and two soft fruits.
