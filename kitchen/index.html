@@ -1242,6 +1242,33 @@ for (const recipe of featuredRecipes) {
   };
 }
 
+const douguoOriginals = {
+  "番茄炒蛋": ["3339658", "晓筱家"],
+  "青椒土豆丝": ["3361064", "小淘气妞妞"],
+  "香煎鸡胸肉": ["1383063", "Yuyi珊珊"],
+  "家常麻婆豆腐": ["3208010", "豆子lxl"],
+  "土豆胡萝卜炖鸡": ["3282821", "晓筱家"],
+  "青椒炒鸡丁": ["2414778", "春暖花开2006"],
+  "胡萝卜煎蛋饼": ["1467029", "Summer_夏天_"],
+  "土豆浓汤": ["1492785", "碧云天0000003"],
+  "西红柿豆腐汤": ["3339409", "月月的妈5"],
+  "土豆鸡肉焖饭": ["2439077", "B妈小厨"],
+  "番茄虾仁意面": ["3220922", "小鱼哥的私房"],
+  "蒜香虾仁炒蛋": ["1333812", "66•食屿"],
+  "江西辣椒炒肉": ["2394482", "圆了"],
+  "南昌拌粉": ["1409346", "云朵面包zx"],
+  "江西三杯鸡": ["1502326", "小圆的厨房"],
+  "藜蒿炒腊肉": ["2479647", "我不是合子"],
+  "南昌瓦罐肉饼汤": ["1527653", "Eden1588"],
+  "嫩蒸鸡蛋羹": ["3047067", "阳春白雪！"],
+  "土豆鸡肉软饭": ["1714971", "菁和绿"],
+  "南瓜小米粥": ["2978601", "轻饭."],
+  "肉末蒸豆腐": ["2071436", "尖尖实验室"],
+  "牛肉蔬菜软面": ["3151672", "宝宝辅食达人原创"],
+  "奶香土豆浓汤": ["2343037", "深圳扁扁"],
+  "清蒸鳕鱼": ["1377449", "山里婆婆"]
+};
+
 function featuredCards(picks) {
   return picks.map(({ id, name, author }) => `
     <button type="button" class="featured-card" data-featured="${id}" aria-haspopup="dialog" title="${esc(author)} · 下厨房">
@@ -2070,16 +2097,24 @@ function recipeNutritionTable(recipeName, vegetarian) {
     <a class="tool-source" href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener noreferrer">成分数据 · USDA FoodData Central SR Legacy</a>`;
 }
 
+function recipeOriginal(name) {
+  const match = douguoOriginals[name];
+  if (!match) return onlineRecipes[name];
+  const [id, author] = match;
+  return { site: '豆果美食', url: 'https://m.douguo.com/cookbook/' + id + '.html', author };
+}
+
 function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
   const have = new Set(pantry.map(item => item.name));
   const mainItems = showInventory ? recipe.items || [] : [];
   const missing = mainItems.filter(item => !inventoryMatch(item, have));
   const guide = vegetarian ? randomRecipeGuide(recipe) : recipeGuides[recipe.name];
   const source = onlineRecipes[recipe.name];
+  const original = recipeOriginal(recipe.name);
   const credit = source ? `<figcaption class="recipe-source">
-    <span>菜谱参考 · ${esc(source.site)}${source.author ? ' · ' + esc(source.author) : ''}</span>
-    <button type="button" class="text-button" id="copyRecipeSource">复制原菜谱链接</button>
-    <input id="recipeSourceUrl" aria-label="原菜谱链接" type="text" readonly hidden>
+    <span>图片与离线做法参考 · ${esc(source.site)}${source.author ? ' · ' + esc(source.author) : ''}</span>
+    ${original ? `<button type="button" class="text-button" id="copyRecipeSource">复制${esc(original.site)}原文链接</button>
+    <input id="recipeSourceUrl" aria-label="原菜谱链接" type="text" readonly hidden>` : ''}
   </figcaption>` : '';
   const ingredients = guide.ingredients.map(line => {
     const item = mainItems.find(name => line.startsWith(name));
@@ -2096,13 +2131,13 @@ function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
   openModal(recipe.name, `
     <div class="recipe-views" role="group" aria-label="菜谱阅读方式">
       <button type="button" class="chip" id="readLocalRecipe" aria-controls="recipeLocal" aria-pressed="false">${recipe.toddler ? '宝宝做法' : '离线做法'}</button>
-      ${source ? '<button type="button" class="chip" id="readOriginalRecipe" aria-controls="recipeOriginal" aria-pressed="false">查看原文</button>' : ''}
+      ${original ? '<button type="button" class="chip" id="readOriginalRecipe" aria-controls="recipeOriginal" aria-pressed="false">查看原文</button>' : ''}
       <button type="button" class="chip" id="readRecipeNutrition" aria-controls="recipeNutrition" aria-pressed="false">营养表</button>
     </div>
     <section id="recipeNutrition" hidden>${recipeNutritionTable(recipe.name, vegetarian)}</section>
-    ${source ? `
+    ${original ? `
       <div class="recipe-original" id="recipeOriginal" hidden>
-        <p class="recipe-view-note">${esc(source.site)}原网页。${recipe.toddler ? '宝宝用量和口感调整见「宝宝做法」。' : ''}如遇验证或空白，可切换到${recipe.toddler ? '宝宝做法' : '离线做法'}。</p>
+        <p class="recipe-view-note">${esc(original.site)}${original.author ? ' · ' + esc(original.author) : ''}。${recipe.toddler ? '宝宝用量和口感调整见「宝宝做法」。' : ''}如遇验证或空白，可切换到${recipe.toddler ? '宝宝做法' : '离线做法'}。</p>
         <div id="recipeOriginalFrame"></div>
       </div>` : ''}
     <div id="recipeLocal">
@@ -2138,10 +2173,10 @@ function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
       const frameSlot = $('#recipeOriginalFrame');
       if (!frameSlot.firstElementChild) {
         const frame = document.createElement('iframe');
-        frame.title = recipe.name + ' · ' + source.site + '原网页';
+        frame.title = recipe.name + ' · ' + original.site + '原网页';
         frame.referrerPolicy = 'no-referrer';
         frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
-        frame.src = source.url;
+        frame.src = original.url;
         frameSlot.append(frame);
       }
     }
@@ -2154,16 +2189,16 @@ function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
     };
   }
   showRecipeView('recipeLocal');
-  if (source) {
+  if ($('#copyRecipeSource')) {
+    const field = $('#recipeSourceUrl');
     $('#copyRecipeSource').onclick = async () => {
       try {
-        await navigator.clipboard.writeText(source.url);
+        await navigator.clipboard.writeText(original.url);
         toast('原菜谱链接已复制');
       } catch {
-        const field = $('#recipeSourceUrl');
-        if (!field) return;
+        if (!field.isConnected) return;
         field.hidden = false;
-        field.value = source.url;
+        field.value = original.url;
         field.focus();
         field.select();
       }
