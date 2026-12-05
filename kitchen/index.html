@@ -222,6 +222,10 @@ body.tool-page-open { overflow: hidden; }
 .recipe-views .chip { min-height: 42px; }
 .recipe-view-note { margin: 0 0 10px; color: var(--muted); font-size: .875rem; }
 .recipe-original iframe { display: block; width: 100%; height: 60dvh; min-height: 240px; border: 1px solid var(--line); background: white; }
+.online-search-form { display: grid; gap: 10px; margin-bottom: 14px; }
+.online-search-form .field { min-width: 0; }
+.online-search-form .primary { justify-self: start; }
+.online-search-results .text-button { display: inline-block; margin-bottom: 7px; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: 6px 13px; color: var(--muted); font-size: .875rem; }
 .detail-h { margin: 20px 0 8px; color: var(--green); font: 700 1.13rem/1.4 var(--display); }
 .ingredients-list { border-top: 1px solid var(--line); }
@@ -359,7 +363,10 @@ body.tool-page-open { overflow: hidden; }
     </section>
     <section class="recipe-section" id="menu" aria-labelledby="menuHeading">
       <div class="section-head recipe-toolbar">
-        <div><h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption" role="status"></p></div>
+        <div>
+          <h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption" role="status"></p>
+          <button class="text-button" id="onlineRecipeSearch" type="button" aria-haspopup="dialog">联网搜菜谱</button>
+        </div>
         <select id="recipeFilter" aria-label="筛选菜谱"><option value="all">江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="快手">快手菜</option><option value="家常">家常菜</option><option value="清爽">清爽</option></select>
       </div>
       <div class="recipe-grid" id="recipes"></div>
@@ -989,22 +996,105 @@ for (const { guide, source, ...recipe } of jiangxiRecipes) {
   };
 }
 
+const extraRecipes = [
+  {
+    name: '西红柿炖牛腩', time: 90, level: '适中', taste: '家常', items: ['牛腩', '西红柿'],
+    source: ['3072343', '卿糖糖糖', '2/6/5/750_26d2fd48942925f6e5bc2cc14ff7ff45.jpg'],
+    summary: '把西红柿先炒成浓汁，再炖到牛腩软透。',
+    yield: '约 3 人份', prep: '备料和焯水约 15 分钟', tools: '炒锅、电压力锅',
+    ingredients: ['牛腩 500 克', '西红柿 500 克', '生姜 3 片', '大葱 1 段', '生抽 1 汤匙', '料酒 1 汤匙', '食用油 2 茶匙', '盐 适量'],
+    steps: [
+      '牛腩切成约 3 厘米的块，放入冷水锅，加几片姜和料酒。煮开后撇去浮沫，捞出沥干。',
+      '西红柿切块。热锅放油和葱姜，用中火炒约三分之二的西红柿，边炒边压，直到锅里有浓稠的汁。',
+      '加牛腩和生抽翻匀，移入电压力锅，加热水至刚没过牛腩，遵守锅内液位线。按说明选择牛羊肉炖煮程序，通常保压约 35 至 45 分钟。',
+      '等压力完全释放后开盖，加入剩余西红柿，开盖再煮约 10 分钟。牛腩能轻松插入筷子时，尝味补盐。'
+    ],
+    tip: '普通炖锅可用小火焖约 90 至 120 分钟，中途观察水量和牛腩软度。'
+  },
+  {
+    name: '番茄牛腩炖土豆', time: 105, level: '适中', taste: '家常', items: ['牛腩', '西红柿', '土豆'],
+    source: ['2987554', '娜娜食堂', '2/2/e/750_22ee90d4444880eee5ab646ef9a9306e.jpg'],
+    summary: '土豆吸收番茄和牛肉的汤汁，适合配饭。',
+    yield: '约 3 人份', prep: '切配约 15 分钟', tools: '炒锅、炖锅',
+    ingredients: ['牛腩 500 克', '西红柿 350 克', '土豆 300 克', '洋葱 半个（可选）', '生姜 3 片', '生抽 1 汤匙', '食用油 2 茶匙', '盐 适量'],
+    steps: ['牛腩切块焯水。西红柿切小块，土豆去皮切大块，留到后面再下锅。','用少许油炒香姜和洋葱，加入西红柿炒软。放入牛腩、生抽及热水，煮开后转小火加盖。','牛腩炖到筷子可以插入时放入土豆，再煮约 15 至 20 分钟。土豆软透后尝味调盐。'],
+    tip: '土豆下锅后少翻动，保持块状。'
+  },
+  {
+    name: '白萝卜炖牛腩', time: 110, level: '适中', taste: '家常', items: ['牛腩', '白萝卜'],
+    source: ['1277893', '赵大壮', '4/0/4/750_404c7443e6585504daf0337c7397dd04.jpg'],
+    summary: '牛腩先慢炖，白萝卜后下，煮到清甜软透。',
+    yield: '约 3 人份', prep: '切配约 15 分钟', tools: '炖锅',
+    ingredients: ['牛腩 450 克', '白萝卜 400 克', '生姜 4 片', '大葱 1 段', '料酒 1 汤匙', '白胡椒、盐 各少许'],
+    steps: ['牛腩切块后冷水下锅，加料酒煮开并撇净浮沫，捞出。白萝卜去皮，切成大块。','牛腩与葱姜入炖锅，加热水煮开，转小火加盖炖约 75 分钟，视软硬延长。','牛腩基本软嫩后加入萝卜，再煮约 20 分钟。筷子能穿透萝卜即可加盐和白胡椒。'],
+    tip: '白萝卜晚放，汤的口感清甜，萝卜也不易散。'
+  },
+  {
+    name: '洋葱炒牛肉', time: 20, level: '简单', taste: '快手', items: ['牛肉', '洋葱'],
+    source: ['3338831', '向往的贝很啰里啰嗦', '8/6/0/750_86730896ddded98d3695ea66ddb98280.jpg'],
+    summary: '牛肉逆纹切薄，洋葱炒到边缘微焦。',
+    yield: '约 2 人份', prep: '腌牛肉约 10 分钟', tools: '炒锅',
+    ingredients: ['牛肉 200 克（适合快炒的瘦牛肉）', '洋葱 1 个', '生抽 1 汤匙', '淀粉 1 茶匙', '食用油 2 茶匙', '黑胡椒 少许'],
+    steps: ['牛肉逆纹切成薄片，拌入一半生抽和淀粉，放置约 10 分钟。洋葱切丝。','热锅放油，分散下牛肉，滑炒到变色后先盛起。','原锅炒洋葱至边缘微软，倒回牛肉，加剩余生抽和黑胡椒，炒到牛肉熟透后盛出。'],
+    tip: '锅小可分批炒牛肉，保持锅温。'
+  },
+  {
+    name: '香菇蒸鸡腿', time: 35, level: '简单', taste: '家常', items: ['鸡腿肉', '香菇'],
+    source: ['3110075', '霸王龙麻麻', '5/b/3/750_5bd491d3cc6a96ea7125ecf15f7ce383.jpg'],
+    summary: '鸡腿肉和香菇一起蒸，盘底会留下鲜香的汤汁。',
+    yield: '约 2 人份', prep: '腌鸡腿肉约 10 分钟', tools: '蒸锅、耐热深盘',
+    ingredients: ['鸡腿肉 300 克', '香菇 120 克', '生姜 3 片', '生抽 1 汤匙', '料酒 1 茶匙', '淀粉 1 茶匙'],
+    steps: ['鸡腿去骨切成大小相近的块，拌生抽、料酒和淀粉腌约 10 分钟。香菇切片。','盘里铺香菇和姜片，再把鸡腿肉摊开，尽量不叠放。','锅中水开后蒸约 15 至 20 分钟。用温度计确认最厚处达到 74°C 后出锅。'],
+    tip: '保留蒸出的汤汁，可以拌饭。'
+  },
+  {
+    name: '西兰花炒虾仁', time: 18, level: '简单', taste: '快手', items: ['西兰花', '虾仁'],
+    source: ['3326618', '六月的快乐', '7/1/3/750_7195604eaa75f516fcd380c301cc0c23.jpg'],
+    summary: '西兰花先焯水，虾仁下锅后快速翻炒。',
+    yield: '约 2 人份', prep: '脱壳和切配约 8 分钟', tools: '炒锅、汤锅',
+    ingredients: ['西兰花 250 克', '虾仁 180 克', '蒜 2 瓣', '生抽 1 茶匙', '食用油 2 茶匙', '盐 少许'],
+    steps: ['西兰花分小朵，沸水中焯约 1 分钟后沥水。虾仁去虾线，吸掉表面水分。','锅热后加油和蒜，放虾仁翻炒到转色。','放入西兰花和生抽，大火翻匀。虾肉完全不透明时调味出锅。'],
+    tip: '虾仁炒熟后尽快盛出，口感更嫩。'
+  },
+  {
+    name: '蒜蓉西兰花', time: 12, level: '简单', taste: '清爽', items: ['西兰花'],
+    source: ['3329174', '花好月圆128', '8/4/5/750_84ab05092d44fb2a3d3c60d188a6dea5.jpg'],
+    summary: '西兰花脆嫩，适合搭配炖菜或肉菜。',
+    yield: '约 2 人份', prep: '切配约 5 分钟', tools: '汤锅、炒锅',
+    ingredients: ['西兰花 300 克', '蒜 3 瓣', '食用油 2 茶匙', '盐 少许'],
+    steps: ['西兰花拆小朵，较嫩的菜梗去皮切片。蒜切末。','水煮开后放西兰花，焯至断生后捞出沥干。','炒锅放油，中火炒香蒜末。加西兰花大火翻炒约半分钟，撒盐调味。'],
+    tip: '蒜末炒出香气就放西兰花，避免焦苦。'
+  }
+];
+for (const { name, time, level, taste, items, source, ...guide } of extraRecipes) {
+  const [id, author, cover] = source;
+  recipes.push({ name, time, level, taste, items, note: guide.summary });
+  recipeGuides[name] = guide;
+  onlineRecipes[name] = {
+    site: '豆果美食', author, url: 'https://m.douguo.com/cookbook/' + id + '.html',
+    image: 'https://cp1.douguo.com/upload/caiku/' + cover
+  };
+}
+
 const ingredientAliases = {
   生米: '大米', 挂面: '面条', 意面: '面条', 意大利面: '面条',
   马铃薯: '土豆', 洋芋: '土豆', 红萝卜: '胡萝卜', 嫩豆腐: '豆腐',
   鲜香菇: '香菇', 小白菜: '青菜', 纯牛奶: '牛奶', 鳕鱼柳: '鳕鱼', 牛肉末: '牛肉',
-  番茄: '西红柿', 鸡腿: '鸡肉', 鸡腿肉: '鸡肉', 鸡翅: '鸡肉', 鸡胸肉: '鸡肉',
+  番茄: '西红柿', 蕃茄: '西红柿', 牛腩块: '牛腩', 牛里脊: '牛肉',
+  鸡腿: ['鸡肉', '鸡腿肉'], 鸡腿肉: '鸡肉', 鸡翅: '鸡肉', 鸡胸肉: '鸡肉',
+  青花菜: '西兰花', 花椰菜: '西兰花', 白蘿蔔: '白萝卜',
   干米粉: '米粉', 江西米粉: '米粉', 米线: '米粉',
   五花肉: '猪肉', 前腿肉: '猪肉', 瘦肉: '猪肉', 肉末: '猪肉末', 猪肉馅: '猪肉末',
   线椒: '青椒', 青辣椒: '青椒', 芦蒿: '藜蒿', 蒌蒿: '藜蒿'
 };
 catalog.push(['猪肉','肉类'], ['猪肉末','肉类'], ['鸡肉','肉类'], ['鸡腿','肉类'], ['腊肉','肉类'],
   ['藜蒿','蔬菜'], ['线椒','蔬菜'], ['米粉','主食'], ['米酒','调味'], ['大米','主食'],
-  ['青菜','蔬菜'], ['南瓜','蔬菜'], ['小米','主食'], ['鳕鱼','海鲜']);
+  ['青菜','蔬菜'], ['南瓜','蔬菜'], ['小米','主食'], ['鳕鱼','海鲜'],
+  ['牛腩','肉类'], ['鸡腿肉','肉类'], ['白萝卜','蔬菜'], ['西兰花','蔬菜']);
 
 function inventoryMatch(item, ingredients) {
   if (ingredients.has(item)) return true;
-  return [...ingredients].some(name => ingredientAliases[name] === item);
+  return [...ingredients].some(name => [ingredientAliases[name]].flat().includes(item));
 }
 
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function persist(){localStorage.setItem(dataKey,JSON.stringify(pantry))}
@@ -1194,22 +1284,35 @@ function matchRecipe(recipe, have) {
   return { ...recipe, missing, got, matchGroup };
 }
 
+const homeRecipePool = [...recipes, ...featuredRecipes];
+function latestUnmatchedIngredient() {
+  const name = pantry[0]?.name;
+  if (!name) return '';
+  const have = new Set([name]);
+  return homeRecipePool.some(recipe => recipe.items.some(item => inventoryMatch(item, have))) ? '' : name;
+}
+
 function renderRecipes() {
   const have = new Set(pantry.map(p => p.name));
+  const newest = new Set(pantry.slice(0, 1).map(p => p.name));
+  const usesNewest = recipe => recipe.items.some(item => inventoryMatch(item, newest));
   const filter = $('#recipeFilter').value;
-  const inventoryMatches = [...recipes, ...featuredRecipes]
+  const inventoryMatches = homeRecipePool
     .map(recipe => matchRecipe(recipe, have)).filter(recipe => recipe.got > 0);
   const matches = inventoryMatches.filter(recipe =>
     filter === 'all' || (filter === 'jiangxi' ? recipe.region === '江西' : recipe.taste === filter))
     .sort((a, b) => a.missing.length - b.missing.length || b.got - a.got ||
+      Number(usesNewest(b)) - Number(usesNewest(a)) ||
       Number(b.region === '江西') - Number(a.region === '江西'));
 
   const count = matches.filter(recipe => recipe.matchGroup === 0).length;
   $('#recipeCaption').textContent = `匹配 ${matches.length} 道 · ${count} 道主料齐全`;
+  const unmatched = latestUnmatchedIngredient();
+  $('#onlineRecipeSearch').textContent = unmatched ? `联网找「${unmatched}」菜谱` : '联网搜菜谱';
   if (!matches.length) {
     const message = !pantry.length ? '在上方添加冰箱里的食材，即可查看匹配菜谱。'
       : inventoryMatches.length ? '当前筛选下没有匹配菜谱，可以换个筛选条件。'
-      : '菜谱库暂时没有用到这些食材的菜谱。';
+      : '离线库暂时没有匹配菜谱，可用上方「联网搜菜谱」继续找。';
     $('#recipes').innerHTML = `<p class="empty">${message}</p>`;
     return;
   }
@@ -1228,6 +1331,69 @@ function renderRecipes() {
     button.onclick = () => showRecipe(matches[index]);
   });
 }
+
+const recipeSearchSources = {
+  douguo: { name: '豆果美食', embed: true, url: terms => 'https://m.douguo.com/caipu/' + encodeURIComponent(terms.join(' ')) },
+  cookpad: { name: 'Cookpad', url: terms => 'https://cookpad.com/tw/%E6%90%9C%E5%B0%8B/' + encodeURIComponent(taiwaneseRecipeQuery(terms)) },
+  icook: { name: '爱料理', url: terms => 'https://icook.tw/search/' + encodeURIComponent(taiwaneseRecipeQuery(terms)) + '/' },
+  xiachufang: { name: '下厨房', url: terms => 'https://www.xiachufang.com/search/?' + new URLSearchParams({ keyword: terms.join(' ') }) }
+};
+
+function taiwaneseRecipeQuery(terms) {
+  const regionalNames = {
+    西红柿: '番茄', 土豆: '馬鈴薯', 胡萝卜: '紅蘿蔔', 白萝卜: '白蘿蔔',
+    西兰花: '花椰菜', 虾仁: '蝦仁', 面条: '麵條', 猪肉: '豬肉',
+    猪肉末: '豬絞肉', 鸡肉: '雞肉', 鸡腿: '雞腿', 鸡腿肉: '雞腿肉', 鸡蛋: '雞蛋'
+  };
+  return terms.map(term => regionalNames[term] || term).join('');
+}
+
+function openRecipeSearch() {
+  const unmatched = latestUnmatchedIngredient();
+  const ingredients = unmatched ? [unmatched] : [...new Set(pantry.map(item => item.name))].slice(0, 2);
+  openModal('联网搜菜谱', `
+    <form id="onlineSearchForm" class="online-search-form">
+      <label class="field">食材或菜名<input id="onlineSearchKeyword" type="search" maxlength="82" required
+        placeholder="例如 牛腩 西红柿" value="${esc(ingredients.join(' '))}"></label>
+      <label class="field">菜谱来源<select id="onlineSearchSource">
+        ${Object.entries(recipeSearchSources).map(([key, source]) => `<option value="${key}">${source.name}</option>`).join('')}
+      </select></label>
+      <button type="submit" class="primary">搜索菜谱</button>
+    </form>
+    <div id="onlineSearchResults" class="online-search-results" aria-live="polite"></div>
+  `);
+  const form = $('#onlineSearchForm');
+  const field = $('#onlineSearchKeyword');
+  const sourceSelect = $('#onlineSearchSource');
+  const results = $('#onlineSearchResults');
+  function search() {
+    const words = field.value.trim().split(/[\s、,，]+/).filter(Boolean);
+    if (!words.length) {
+      results.replaceChildren();
+      return;
+    }
+    const source = recipeSearchSources[sourceSelect.value];
+    const url = source.url(words);
+    results.innerHTML = `<a class="text-button" target="_blank" rel="noopener noreferrer" href="${esc(url)}">在${source.name}查看搜索结果</a>`;
+    if (!navigator.onLine) results.insertAdjacentHTML('afterbegin', '<p class="recipe-view-note">联网后可打开搜索结果。</p>');
+    if (source.embed && navigator.onLine) {
+      const frame = document.createElement('iframe');
+      frame.title = source.name + '菜谱搜索结果';
+      frame.referrerPolicy = 'no-referrer';
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+      frame.src = url;
+      const preview = document.createElement('div');
+      preview.className = 'recipe-original';
+      preview.append(frame);
+      results.append(preview);
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); search(); };
+  sourceSelect.onchange = search;
+  if (ingredients.length) search();
+  else field.focus();
+}
+$('#onlineRecipeSearch').onclick = openRecipeSearch;
 
 const toolButtons = [...$('#toolDock').querySelectorAll('[data-tool]')];
 const homeButton = $('#dockHome');
@@ -1387,6 +1553,13 @@ const randomRecipeProfiles = {
   '番茄虾仁意面': { taste: '酸甜', diet: 'meat' },
   '香菇青菜面': { taste: '咸鲜', diet: 'plant' },
   '蒜香虾仁炒蛋': { taste: '香辣', diet: 'meat' },
+  '西红柿炖牛腩': { taste: '酸甜', diet: 'meat' },
+  '番茄牛腩炖土豆': { taste: '酸甜', diet: 'meat' },
+  '白萝卜炖牛腩': { taste: '清淡', diet: 'meat' },
+  '洋葱炒牛肉': { taste: '咸鲜', diet: 'meat' },
+  '香菇蒸鸡腿': { taste: '咸鲜', diet: 'meat' },
+  '西兰花炒虾仁': { taste: '清淡', diet: 'meat' },
+  '蒜蓉西兰花': { taste: '清淡', diet: 'plant' },
   '江西辣椒炒肉': { taste: '香辣', diet: 'meat' },
   '南昌拌粉': { taste: '香辣', diet: 'plant' },
   '江西三杯鸡': { taste: '咸鲜', diet: 'meat' },
@@ -1422,7 +1595,7 @@ function randomRecipeGuide(recipe) {
 
 let previousRandomMenu = new Set();
 const randomDishRoles = {
-  side: ['青椒土豆丝', '番茄炒蛋', '胡萝卜煎蛋饼', '嫩蒸鸡蛋羹'],
+  side: ['青椒土豆丝', '番茄炒蛋', '胡萝卜煎蛋饼', '嫩蒸鸡蛋羹', '蒜蓉西兰花'],
   soup: ['土豆浓汤', '西红柿豆腐汤', '南昌瓦罐肉饼汤', '奶香土豆浓汤'],
   staple: ['土豆鸡肉焖饭', '番茄虾仁意面', '香菇青菜面', '南昌拌粉', '土豆鸡肉软饭', '南瓜小米粥', '牛肉蔬菜软面']
 };

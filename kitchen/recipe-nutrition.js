@@ -25,6 +25,8 @@ const recipeNutritionFoods = {
   mincedPork: [167902,"猪肉末（生）",263,16.88,0,21.19],
   bacon: [168277,"腊肉（以未烹制培根为参照）",393,13.66,0,37.13],
   beef: [174030,"瘦牛肉末（生）",176,20,0,10],
+  brisket: [168664,"牛腩（生，保留少量外脂的可食部分）",253,18.42,0.56,19.06],
+  daikon: [168451,"白萝卜（生）",18,0.6,4.1,0.1],
   shrimp: [174210,"虾仁（生）",71,13.61,0.91,1.01],
   cod: [171955,"鳕鱼柳（生）",82,17.81,0,0.67],
   soy: [174277,"酱油",53,8.14,4.93,0.57],
@@ -122,6 +124,13 @@ const foodNutritionDetails = {
 // One reference batch per recipe: portion count, edible ingredient weights in grams, and any specific estimate.
 // A third value in an ingredient row supplies the food match for the vegetarian version.
 const recipeNutritionAmounts = {
+  "西红柿炖牛腩": [3, [["brisket",500],["tomato",500],["ginger",6],["scallion",12],["soy",16],["riceWine",15],["oil",9]], "牛腩肥瘦和撇油量会影响实际脂肪与能量。"],
+  "番茄牛腩炖土豆": [3, [["brisket",500],["tomato",350],["potato",300],["onion",60],["ginger",6],["soy",16],["oil",9]], "计入可选洋葱。"],
+  "白萝卜炖牛腩": [3, [["brisket",450],["daikon",400],["ginger",8],["scallion",12],["riceWine",15]], "牛腩按保留少量外脂的可食部分估算。"],
+  "洋葱炒牛肉": [2, [["beef",200],["onion",120],["soy",16],["starch",3],["oil",9]], "瘦牛肉片参照瘦牛肉末，实际数值随牛肉部位变化。"],
+  "香菇蒸鸡腿": [2, [["chickenThigh",300],["shiitake",120],["ginger",6],["soy",16],["riceWine",5],["starch",3]]],
+  "西兰花炒虾仁": [2, [["broccoli",250],["shrimp",180],["garlic",6],["soy",5],["oil",9]]],
+  "蒜蓉西兰花": [2, [["broccoli",300],["garlic",9],["oil",9]]],
   "番茄炒蛋": [2, [["tomato",240], ["egg",150], ["oil",10], ["scallion",8]], "原方未给重量，按番茄 2 个、鸡蛋 3 个估算。"],
   "青椒土豆丝": [2, [["potato",160], ["pepper",60], ["sweetPepper",60], ["oil",8]], "焯水用醋按沥出处理。"],
   "香煎鸡胸肉": [3, [["chickenBreast",500], ["garlic",10], ["soy",16], ["oyster",8], ["oil",10], ["starch",5]]],
