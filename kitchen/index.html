@@ -154,8 +154,6 @@ body.tool-page-open { overflow: hidden; }
 .random-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tool-panel .field label { color: var(--green); }
 .tool-form .primary { justify-self: start; }
-.tool-check { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 36px; }
-.tool-check input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
 .random-result:not(:empty) { margin-top: 16px; }
 .random-menu-summary { padding: 12px 0; border-bottom: 1px solid var(--fresh-edge); }
 .random-menu-summary h3 { margin: 0 0 4px; font: 700 1.25rem/1.35 var(--display); color: var(--green); }
@@ -361,7 +359,7 @@ body.tool-page-open { overflow: hidden; }
     </section>
     <section class="recipe-section" id="menu" aria-labelledby="menuHeading">
       <div class="section-head recipe-toolbar">
-        <div><h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption">按现有食材匹配</p></div>
+        <div><h2 id="menuHeading">推荐菜谱</h2><p id="recipeCaption" role="status"></p></div>
         <select id="recipeFilter" aria-label="筛选菜谱"><option value="all">江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="快手">快手菜</option><option value="家常">家常菜</option><option value="清爽">清爽</option></select>
       </div>
       <div class="recipe-grid" id="recipes"></div>
@@ -373,7 +371,7 @@ body.tool-page-open { overflow: hidden; }
 <div class="tool-page-inner">
   <section class="tool-panel" id="randomRecipes" aria-labelledby="randomHeading" hidden>
     <h2 id="randomHeading" tabindex="-1">帮我随机生成菜谱</h2>
-    <p class="tool-note">按人数配一桌菜，优先用家里已有的食材。</p>
+    <p class="tool-note">选好人数和口味，从菜谱库随机搭配一桌菜。</p>
     <form class="tool-block tool-form" id="randomRecipeForm">
       <div class="random-filters">
         <div class="field">
@@ -393,7 +391,6 @@ body.tool-page-open { overflow: hidden; }
           <select id="randomScope"><option value="home">家常菜 · 江西菜优先</option><option value="jiangxi">只看江西菜</option><option value="toddler">2 岁半宝宝菜</option></select>
         </div>
       </div>
-      <label class="tool-check"><input type="checkbox" id="pantryOnly">只推荐主料齐全的菜</label>
       <button class="primary" type="submit" id="randomRecipeButton">随机生成菜谱</button>
     </form>
     <div class="random-result" id="randomRecipeResult"></div>
@@ -491,14 +488,14 @@ const recipes=[
 {name:'青椒土豆丝',time:15,level:'简单',taste:'家常',items:['青椒','土豆'],season:['蒜'],steps:['土豆去皮切细丝，放入清水中冲洗。','热锅爆香蒜末，大火下土豆丝和青椒丝翻炒至断生，加盐和醋调味。'],note:'爽脆清香的一道家常小炒。'},
 {name:'香煎鸡胸肉',time:20,level:'简单',taste:'快手',items:['鸡胸肉'],season:['蒜','生姜'],steps:['鸡胸肉擦干，横切成较薄的肉片。','平底锅中火煎至两面金黄且内部熟透，可配土豆或蔬菜。'],note:'切薄一些更容易熟，口感也更嫩。'},
 {name:'家常麻婆豆腐',time:20,level:'适中',taste:'家常',items:['豆腐'],season:['蒜','生姜'],steps:['豆腐切小块，轻轻焯水后沥干。','放入豆腐小火煮几分钟，勾薄芡，撒上葱花。'],note:'手边有肉末的话，可以一起炒香。'},
-{name:'土豆胡萝卜炖鸡',time:35,level:'适中',taste:'家常',items:['土豆','鸡胸肉'],season:['洋葱'],steps:['鸡肉、土豆和胡萝卜切块，洋葱切片。','加入土豆、胡萝卜和热水，小火炖至软熟，加盐调味。'],note:'暖呼呼的一锅，适合多做一顿。'},
+{name:'土豆胡萝卜炖鸡',time:35,level:'适中',taste:'家常',items:['鸡肉','土豆','胡萝卜','青椒'],season:['洋葱'],steps:['鸡肉、土豆和胡萝卜切块，洋葱切片。','加入土豆、胡萝卜和热水，小火炖至软熟，加盐调味。'],note:'暖呼呼的一锅，适合多做一顿。'},
 {name:'青椒炒鸡丁',time:18,level:'简单',taste:'快手',items:['鸡胸肉','青椒'],season:['蒜'],steps:['鸡胸肉切丁，用盐和少许淀粉抓匀。','先将鸡丁炒至变色，加入青椒翻炒熟透，调味即可。'],note:'鸡丁提前抓匀腌一下，口感更嫩。'},
 {name:'胡萝卜煎蛋饼',time:15,level:'简单',taste:'快手',items:['鸡蛋','胡萝卜'],season:['葱'],steps:['胡萝卜擦细丝，鸡蛋打散。','小火煎至凝固翻面，煎熟后切块。'],note:'切成小块，早餐和便当都方便。'},
 {name:'土豆浓汤',time:30,level:'简单',taste:'清爽',items:['土豆','牛奶'],season:[],steps:['土豆切小块蒸熟，洋葱切碎炒软。','用勺子压碎或搅打顺滑，加少许牛奶和盐调味。'],note:'不需要奶油也能做得绵密。'},
 {name:'西红柿豆腐汤',time:16,level:'简单',taste:'清爽',items:['西红柿','豆腐'],season:['葱'],steps:['西红柿切块，豆腐切小块。','加入豆腐煮几分钟，加盐调味，撒葱花。'],note:'清淡暖胃，做起来也很省时。'},
-{name:'土豆鸡肉焖饭',time:35,level:'家常',taste:'家常',items:['米饭','鸡胸肉'],season:['洋葱'],steps:['鸡肉、土豆和洋葱切小块。','和生米及适量水一起放入电饭煲煮熟即可。'],note:'用剩米饭的话，配菜炒熟拌匀也很香。'},
-{name:'番茄虾仁意面',time:22,level:'适中',taste:'清爽',items:['西红柿','面条'],season:['蒜'],steps:['面条煮至喜欢的口感，留半碗煮面水。','放入面条拌匀，按口味加盐和黑胡椒。'],note:'加入少量煮面水，酱汁更容易裹住面条。'},
-{name:'香菇青菜面',time:18,level:'简单',taste:'快手',items:['面条','菠菜'],season:['葱'],steps:['香菇切片，菠菜洗净。','放入面条煮熟，最后加入菠菜烫软，调味盛出。'],note:'一碗热汤面，十几分钟就能上桌。'},
+{name:'土豆鸡肉焖饭',time:35,level:'家常',taste:'家常',items:['大米','鸡胸肉','土豆'],season:['洋葱'],steps:['鸡肉、土豆和洋葱切小块。','和生米及适量水一起放入电饭煲煮熟即可。'],note:'用剩米饭的话，配菜炒熟拌匀也很香。'},
+{name:'番茄虾仁意面',time:22,level:'适中',taste:'清爽',items:['西红柿','虾仁','面条'],season:['蒜'],steps:['面条煮至喜欢的口感，留半碗煮面水。','放入面条拌匀，按口味加盐和黑胡椒。'],note:'加入少量煮面水，酱汁更容易裹住面条。'},
+{name:'香菇青菜面',time:18,level:'简单',taste:'快手',items:['面条','香菇','青菜'],season:['葱'],steps:['香菇切片，菠菜洗净。','放入面条煮熟，最后加入菠菜烫软，调味盛出。'],note:'一碗热汤面，十几分钟就能上桌。'},
 {name:'蒜香虾仁炒蛋',time:15,level:'简单',taste:'快手',items:['虾仁','鸡蛋'],season:['蒜'],steps:['虾仁擦干，鸡蛋打散。','倒回虾仁，加蒜末和少许盐翻匀。'],note:'鲜香省时，搭配米饭或面包都合适。'}];
 const recipeGuides = {
   "番茄炒蛋": {
@@ -994,13 +991,16 @@ for (const { guide, source, ...recipe } of jiangxiRecipes) {
 
 const ingredientAliases = {
   生米: '大米', 挂面: '面条', 意面: '面条', 意大利面: '面条',
+  马铃薯: '土豆', 洋芋: '土豆', 红萝卜: '胡萝卜', 嫩豆腐: '豆腐',
+  鲜香菇: '香菇', 小白菜: '青菜', 纯牛奶: '牛奶', 鳕鱼柳: '鳕鱼', 牛肉末: '牛肉',
   番茄: '西红柿', 鸡腿: '鸡肉', 鸡腿肉: '鸡肉', 鸡翅: '鸡肉', 鸡胸肉: '鸡肉',
   干米粉: '米粉', 江西米粉: '米粉', 米线: '米粉',
   五花肉: '猪肉', 前腿肉: '猪肉', 瘦肉: '猪肉', 肉末: '猪肉末', 猪肉馅: '猪肉末',
   线椒: '青椒', 青辣椒: '青椒', 芦蒿: '藜蒿', 蒌蒿: '藜蒿'
 };
 catalog.push(['猪肉','肉类'], ['猪肉末','肉类'], ['鸡肉','肉类'], ['鸡腿','肉类'], ['腊肉','肉类'],
-  ['藜蒿','蔬菜'], ['线椒','蔬菜'], ['米粉','主食'], ['米酒','调味']);
+  ['藜蒿','蔬菜'], ['线椒','蔬菜'], ['米粉','主食'], ['米酒','调味'], ['大米','主食'],
+  ['青菜','蔬菜'], ['南瓜','蔬菜'], ['小米','主食'], ['鳕鱼','海鲜']);
 
 function inventoryMatch(item, ingredients) {
   if (ingredients.has(item)) return true;
@@ -1197,28 +1197,35 @@ function matchRecipe(recipe, have) {
 function renderRecipes() {
   const have = new Set(pantry.map(p => p.name));
   const filter = $('#recipeFilter').value;
-  const matches = recipes.filter(recipe =>
+  const inventoryMatches = [...recipes, ...featuredRecipes]
+    .map(recipe => matchRecipe(recipe, have)).filter(recipe => recipe.got > 0);
+  const matches = inventoryMatches.filter(recipe =>
     filter === 'all' || (filter === 'jiangxi' ? recipe.region === '江西' : recipe.taste === filter))
-    .map(recipe => matchRecipe(recipe, have)).sort((a, b) => a.matchGroup - b.matchGroup ||
-      (a.matchGroup === 1 ? a.missing.length - b.missing.length : 0) ||
-      Number(b.region === '江西') - Number(a.region === '江西') ||
-      b.got - a.got);
+    .sort((a, b) => a.missing.length - b.missing.length || b.got - a.got ||
+      Number(b.region === '江西') - Number(a.region === '江西'));
 
-  $('#recipeCaption').textContent = pantry.length
-    ? `按 ${pantry.length} 种食材匹配，同等条件优先江西菜` : '先看看江西菜，添加食材后自动匹配';
+  const count = matches.filter(recipe => recipe.matchGroup === 0).length;
+  $('#recipeCaption').textContent = `匹配 ${matches.length} 道 · ${count} 道主料齐全`;
+  if (!matches.length) {
+    const message = !pantry.length ? '在上方添加冰箱里的食材，即可查看匹配菜谱。'
+      : inventoryMatches.length ? '当前筛选下没有匹配菜谱，可以换个筛选条件。'
+      : '菜谱库暂时没有用到这些食材的菜谱。';
+    $('#recipes').innerHTML = `<p class="empty">${message}</p>`;
+    return;
+  }
   $('#recipes').innerHTML = matches.map(recipe => {
-    const match = recipe.got ? `<span class="match">已有 ${recipe.got}/${recipe.items.length} 样</span>` : '';
+    const match = `<span class="match">已有 ${recipe.got}/${recipe.items.length} 样</span>`;
     const shortage = recipe.missing.length ? `还差 ${recipe.missing.map(esc).join('、')}` : '主料齐全';
     return `<button type="button" class="recipe" data-recipe="${esc(recipe.name)}" aria-haspopup="dialog">
       <span class="recipe-art">${recipePhoto(recipe.name, { decorative: true })}${match}</span>
       <span class="recipe-body">
         <span class="recipe-name">${esc(recipe.name)}</span>
-        <span class="recipe-meta">${recipe.time} 分钟 · ${esc(recipe.taste)}${recipe.region ? ' · 江西菜' : ''}</span>
+        <span class="recipe-meta">${recipe.time} 分钟 · ${esc(recipe.taste || '宝宝菜')}${recipe.region ? ' · 江西菜' : ''}</span>
         <span class="recipe-foot ${recipe.missing.length ? '' : 'ready'}">${shortage}</span>
       </span></button>`;
   }).join('');
-  $('#recipes').querySelectorAll('.recipe').forEach(button => {
-    button.onclick = () => showRecipe(recipes.find(recipe => recipe.name === button.dataset.recipe));
+  $('#recipes').querySelectorAll('.recipe').forEach((button, index) => {
+    button.onclick = () => showRecipe(matches[index]);
   });
 }
 
@@ -1414,21 +1421,42 @@ function randomRecipeGuide(recipe) {
 }
 
 let previousRandomMenu = new Set();
-function chooseRandomMenu(matched, count, preferJiangxi) {
-  const remaining = [...matched];
+const randomDishRoles = {
+  side: ['青椒土豆丝', '番茄炒蛋', '胡萝卜煎蛋饼', '嫩蒸鸡蛋羹'],
+  soup: ['土豆浓汤', '西红柿豆腐汤', '南昌瓦罐肉饼汤', '奶香土豆浓汤'],
+  staple: ['土豆鸡肉焖饭', '番茄虾仁意面', '香菇青菜面', '南昌拌粉', '土豆鸡肉软饭', '南瓜小米粥', '牛肉蔬菜软面']
+};
+const roleByRecipe = new Map(Object.entries(randomDishRoles)
+  .flatMap(([role, names]) => names.map(name => [name, role])));
+const menuRolesBySize = [
+  ['single'],
+  ['main', 'side'],
+  ['main', 'side', 'soup'],
+  ['main', 'side', 'soup', 'staple'],
+  ['main', 'side', 'soup', 'staple', 'main'],
+  ['main', 'side', 'soup', 'staple', 'main', 'side']
+];
+
+function chooseRandomMenu(pool, count, preferJiangxi) {
+  const remaining = pool.map(recipe => ({ ...recipe, role: roleByRecipe.get(recipe.name) || 'main' }));
   const menu = [];
-  while (remaining.length && menu.length < count) {
-    const group = Math.min(...remaining.map(recipe => recipe.matchGroup));
-    let choices = remaining.filter(recipe => recipe.matchGroup === group);
-    if (group === 1) {
-      const fewestMissing = Math.min(...choices.map(recipe => recipe.missing.length));
-      choices = choices.filter(recipe => recipe.missing.length === fewestMissing);
-    }
+  const servedRoles = new Set();
+  for (const role of menuRolesBySize[count - 1]) {
+    if (!remaining.length) break;
+    let choices = remaining.filter(recipe => role === 'single'
+      ? recipe.role === 'main' || recipe.role === 'staple' : recipe.role === role);
+    if (!choices.length) choices = remaining.filter(recipe => !servedRoles.has(recipe.role));
+    if (!choices.length) choices = remaining;
+    // When a role offers several options, vary the main ingredients across the table.
+    const usedIngredients = new Set(menu.flatMap(recipe => recipe.items));
+    const varied = choices.filter(recipe => !recipe.items.some(item => usedIngredients.has(item)));
+    if (varied.length) choices = varied;
     const freshChoices = choices.filter(recipe => !previousRandomMenu.has(recipe.name));
     if (freshChoices.length) choices = freshChoices;
     const draw = preferJiangxi ? choices.concat(choices.filter(recipe => recipe.region === '江西')) : choices;
     const selected = draw[Math.floor(Math.random() * draw.length)];
     menu.push(selected);
+    servedRoles.add(selected.role);
     remaining.splice(remaining.indexOf(selected), 1);
   }
   return menu;
@@ -1439,21 +1467,16 @@ function renderRandomRecipe() {
   const servings = Number($('#randomServings').value);
   const taste = $('#randomTaste').value;
   const diet = $('#randomDiet').value;
-  const have = new Set(pantry.map(item => item.name));
   const pool = scope === 'toddler' ? featuredRecipes : recipes.filter(recipe => scope !== 'jiangxi' || recipe.region === '江西');
   const result = $('#randomRecipeResult');
   const status = $('#randomRecipeStatus');
-  const matched = pool.filter(recipe => {
+  const eligible = pool.filter(recipe => {
     const profile = randomRecipeProfiles[recipe.name];
     return (!taste || taste === profile.taste) &&
       (!diet || diet === profile.diet || (diet === 'veg' && profile.diet === 'plant'));
-  }).map(recipe => matchRecipe(recipe, have));
-  const pantryOnly = $('#pantryOnly').checked;
-  const eligible = pantryOnly ? matched.filter(recipe => recipe.matchGroup === 0) : matched;
+  });
   if (!eligible.length) {
-    const message = matched.length
-      ? '符合口味和荤素条件的菜里，暂时没有主料齐全的。可以取消「只推荐主料齐全的菜」。'
-      : '没有同时符合所选菜系、口味和荤素的菜谱。可以换一个条件再试。';
+    const message = '没有同时符合所选菜系、口味和荤素的菜谱。可以换一个条件再试。';
     result.innerHTML = `<p class="tool-block">${message}</p>`;
     status.textContent = message;
     return;
@@ -1472,7 +1495,7 @@ function renderRandomRecipe() {
   result.querySelectorAll('[data-random-original]').forEach(button => {
     button.onclick = () => {
       const recipe = menu[Number(button.dataset.randomOriginal)];
-      showRecipe(recipe, { vegetarian: Boolean(vegetarianAdjustments[recipe.name]) });
+      showRecipe(recipe, { vegetarian: Boolean(vegetarianAdjustments[recipe.name]), showInventory: false });
     };
   });
   status.textContent = heading + '。' + menu.map(recipe => recipe.name).join('、');
@@ -1484,16 +1507,15 @@ function randomMenuCard(recipe, index, expanded) {
   const guide = randomRecipeGuide(recipe);
   const dietName = { meat: '荤菜', veg: '蛋奶素', plant: '纯素' }[profile.diet];
   const name = recipe.name + (vegetarianAdjustments[recipe.name] ? '（素版）' : '');
-  const shortage = recipe.missing.length ? '还差 ' + recipe.missing.map(esc).join('、') : '主料齐全';
+  const roleName = { main: '主菜', side: '配菜', soup: '汤羹', staple: '主食' }[recipe.role];
   return `
     <article class="tool-block" data-random-recipe="${esc(recipe.name)}">
       <div class="random-preview">
         ${recipePhoto(recipe.name, { eager: index === 0 })}
         <div>
           <h3>${esc(name)}</h3>
-          <p class="tool-note">约 ${recipe.time} 分钟 · ${profile.taste} · ${dietName}${recipe.toddler ? ' · 宝宝菜' : recipe.region ? ' · 江西菜' : ''}</p>
+          <p class="tool-note">${roleName} · 约 ${recipe.time} 分钟 · ${profile.taste} · ${dietName}${recipe.toddler ? ' · 宝宝菜' : recipe.region ? ' · 江西菜' : ''}</p>
           <p>${esc(guide.summary || recipe.note)}</p>
-          <p class="recipe-foot ${recipe.missing.length ? '' : 'ready'}">${shortage}</p>
           ${onlineRecipes[recipe.name] ? `<button type="button" class="text-button" data-random-original="${index}" aria-haspopup="dialog">查看原菜谱</button>` : ''}
         </div>
       </div>
@@ -1873,9 +1895,9 @@ function recipeNutritionTable(recipeName, vegetarian) {
     <a class="tool-source" href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener noreferrer">成分数据 · USDA FoodData Central SR Legacy</a>`;
 }
 
-function showRecipe(recipe, { vegetarian = false } = {}) {
+function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
   const have = new Set(pantry.map(item => item.name));
-  const mainItems = recipe.items || [];
+  const mainItems = showInventory ? recipe.items || [] : [];
   const missing = mainItems.filter(item => !inventoryMatch(item, have));
   const guide = vegetarian ? randomRecipeGuide(recipe) : recipeGuides[recipe.name];
   const source = onlineRecipes[recipe.name];
