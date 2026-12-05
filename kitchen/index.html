@@ -1335,17 +1335,18 @@ function renderRecipes() {
 const recipeSearchSources = {
   douguo: { name: '豆果美食', embed: true, url: terms => 'https://m.douguo.com/caipu/' + encodeURIComponent(terms.join(' ')) },
   cookpad: { name: 'Cookpad', url: terms => 'https://cookpad.com/tw/%E6%90%9C%E5%B0%8B/' + encodeURIComponent(taiwaneseRecipeQuery(terms)) },
-  icook: { name: '爱料理', url: terms => 'https://icook.tw/search/' + encodeURIComponent(taiwaneseRecipeQuery(terms)) + '/' },
-  xiachufang: { name: '下厨房', url: terms => 'https://www.xiachufang.com/search/?' + new URLSearchParams({ keyword: terms.join(' ') }) }
+  ytower: { name: '杨桃美食网', url: terms => 'https://www.ytower.com.tw/recipes?' + new URLSearchParams({ q: taiwaneseRecipeQuery(terms, ' ') }) },
+  icook: { name: '爱料理', verify: true, url: terms => 'https://icook.tw/search/' + encodeURIComponent(taiwaneseRecipeQuery(terms)) + '/' },
+  xiachufang: { name: '下厨房', verify: true, url: terms => 'https://www.xiachufang.com/search/?' + new URLSearchParams({ keyword: terms.join(' ') }) }
 };
 
-function taiwaneseRecipeQuery(terms) {
+function taiwaneseRecipeQuery(terms, separator = '') {
   const regionalNames = {
     西红柿: '番茄', 土豆: '馬鈴薯', 胡萝卜: '紅蘿蔔', 白萝卜: '白蘿蔔',
     西兰花: '花椰菜', 虾仁: '蝦仁', 面条: '麵條', 猪肉: '豬肉',
     猪肉末: '豬絞肉', 鸡肉: '雞肉', 鸡腿: '雞腿', 鸡腿肉: '雞腿肉', 鸡蛋: '雞蛋'
   };
-  return terms.map(term => regionalNames[term] || term).join('');
+  return terms.map(term => regionalNames[term] || term).join(separator);
 }
 
 function openRecipeSearch() {
@@ -1375,6 +1376,7 @@ function openRecipeSearch() {
     const source = recipeSearchSources[sourceSelect.value];
     const url = source.url(words);
     results.innerHTML = `<a class="text-button" target="_blank" rel="noopener noreferrer" href="${esc(url)}">在${source.name}查看搜索结果</a>`;
+    if (source.verify) results.insertAdjacentHTML('afterbegin', '<p class="recipe-view-note">来源网站可能要求完成验证。</p>');
     if (!navigator.onLine) results.insertAdjacentHTML('afterbegin', '<p class="recipe-view-note">联网后可打开搜索结果。</p>');
     if (source.embed && navigator.onLine) {
       const frame = document.createElement('iframe');
