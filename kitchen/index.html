@@ -222,9 +222,7 @@ body.tool-page-open { overflow: hidden; }
 .recipe-views .chip { min-height: 42px; }
 .recipe-view-note { margin: 0 0 10px; color: var(--muted); font-size: .875rem; }
 .recipe-original iframe { display: block; width: 100%; height: 60dvh; min-height: 240px; border: 1px solid var(--line); background: white; }
-.recipe-original-source { margin: 0 0 16px; padding: 12px; border: 1px solid var(--fresh-edge); border-radius: 12px; background: var(--fresh-mint); }
-.recipe-original-source p { margin: 8px 0 0; }
-.recipe-original-source .text-button { display: inline-block; }
+.recipe-original .recipe-source { margin-bottom: 8px; }
 .online-search-form { display: grid; gap: 10px; margin-bottom: 14px; }
 .online-search-form .field { min-width: 0; }
 .online-search-form .primary { justify-self: start; }
@@ -1379,6 +1377,15 @@ function taiwaneseRecipeQuery(terms, separator = '') {
   return terms.map(term => regionalNames[term] || term).join(separator);
 }
 
+function recipeWebFrame(url, title) {
+  const frame = document.createElement('iframe');
+  frame.title = title;
+  frame.referrerPolicy = 'no-referrer';
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+  frame.src = url;
+  return frame;
+}
+
 function openRecipeSearch() {
   const unmatched = latestUnmatchedIngredient();
   const ingredients = unmatched ? [unmatched] : [...new Set(pantry.map(item => item.name))].slice(0, 2);
@@ -1409,14 +1416,9 @@ function openRecipeSearch() {
     if (source.verify) results.insertAdjacentHTML('afterbegin', '<p class="recipe-view-note">来源网站可能要求完成验证。</p>');
     if (!navigator.onLine) results.insertAdjacentHTML('afterbegin', '<p class="recipe-view-note">联网后可打开搜索结果。</p>');
     if (source.embed && navigator.onLine) {
-      const frame = document.createElement('iframe');
-      frame.title = source.name + '菜谱搜索结果';
-      frame.referrerPolicy = 'no-referrer';
-      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
-      frame.src = url;
       const preview = document.createElement('div');
       preview.className = 'recipe-original';
-      preview.append(frame);
+      preview.append(recipeWebFrame(url, source.name + '菜谱搜索结果'));
       results.append(preview);
     }
   }
@@ -2043,7 +2045,7 @@ function openModal(title, html) {
 function closeModal() {
   if (!$('#modal').classList.contains('show')) return;
   $('#modal').classList.remove('show');
-  $('#onlineSearchResults iframe')?.remove();
+  $('#modalContent .recipe-original iframe')?.remove();
   updatePageInteractivity();
   if (modalTrigger?.isConnected) modalTrigger.focus({ preventScroll: true });
   modalTrigger = undefined;
@@ -2139,12 +2141,14 @@ function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
     </div>
     <section id="recipeNutrition" hidden>${recipeNutritionTable(recipe.name, vegetarian)}</section>
     ${original ? `
-      <section id="recipeOriginal" hidden aria-labelledby="recipeOriginalTitle">
-        <div class="recipe-original-source">
-          <strong id="recipeOriginalTitle">${esc(original.site)}${original.author ? ' · ' + esc(original.author) : ''}</strong>
-          <br><a id="visitRecipeOriginal" class="text-button" href="${esc(original.url)}" target="_blank" rel="noopener noreferrer">在新标签页打开${esc(original.site)}原文</a>
-          <p class="recipe-view-note">原网页受来源网站的访问限制。下方是应用内做法，可以直接查看。</p>
+      <section id="recipeOriginal" class="recipe-original" hidden aria-labelledby="recipeOriginalTitle">
+        <div class="recipe-source">
+          <span id="recipeOriginalTitle">${esc(original.site)}${original.author ? ' · ' + esc(original.author) : ''}</span>
+          <a id="visitRecipeOriginal" class="text-button" href="${esc(original.url)}" target="_blank" rel="noopener noreferrer">在新标签页打开原文</a>
         </div>
+        <p class="recipe-view-note">原页打不开时，可尝试在新标签页打开，或切回${recipe.toddler ? '宝宝做法' : '离线做法'}。</p>
+        <p id="recipeOriginalOffline" class="recipe-view-note" role="status" hidden>联网后再点「查看原文」即可加载。</p>
+        <div id="recipeOriginalFrame"></div>
       </section>` : ''}
     <div id="recipeLocal">
     ${recipe.toddler ? '<p class="recipe-view-note">按 2 岁半孩子的口感调整，煮软、切小，少放调味料。</p>' : ''}
@@ -2171,9 +2175,17 @@ function showRecipe(recipe, { vegetarian = false, showInventory = true } = {}) {
     for (const button of views) {
       const panel = button.getAttribute('aria-controls');
       const active = panel === view;
-      $('#' + panel).hidden = !(active || (view === 'recipeOriginal' && panel === 'recipeLocal'));
+      $('#' + panel).hidden = !active;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', active);
+    }
+    if (view === 'recipeOriginal') {
+      const slot = $('#recipeOriginalFrame');
+      const offline = !navigator.onLine;
+      $('#recipeOriginalOffline').hidden = !offline || Boolean(slot.firstElementChild);
+      if (!offline && !slot.firstElementChild) {
+        slot.append(recipeWebFrame(original.url, recipe.name + ' · ' + original.site + '原文'));
+      }
     }
   }
   for (const button of views) {
